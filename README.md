@@ -1,6 +1,6 @@
 # Ball
 
-Browser 3D prototype: roll the ball into the hole. Three.js + cannon-es, TypeScript, Vite.
+Browser 3D prototype: race the ball through gates — three laps, gates in order. Three.js + cannon-es, TypeScript, Vite.
 
 ## Run
 

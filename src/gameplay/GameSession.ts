@@ -1,7 +1,7 @@
 import type { EventBus } from '../core/EventBus';
 import type { FixedUpdatable, FrameUpdatable } from '../core/GameLoop';
 import type { Level } from '../entities/Level';
-import type { HoleDef, LevelDef } from '../levels/LevelDef';
+import type { LevelDef } from '../levels/LevelDef';
 import type { Toggleable } from './BallController';
 import type { LevelRule } from './rules/LevelRule';
 
@@ -9,7 +9,7 @@ export type SessionState = 'playing' | 'won' | 'lost' | 'finished';
 
 export interface GameEvents {
   levelStarted: { index: number; total: number; name: string };
-  levelWon: { hole: HoleDef; isLast: boolean };
+  levelWon: { isLast: boolean };
   levelLost: undefined;
 }
 
@@ -58,6 +58,7 @@ export class GameSession implements FixedUpdatable, FrameUpdatable {
     const def = this.levels[this.index];
     const p = this.level!.surfacePoint(def.start.x, def.start.z); // level may be moving
     this.player.placeAt(p.x, p.y, p.z);
+    for (const rule of this.rules) rule.reset?.();
     this.setState('playing');
     this.events.emit('levelStarted', { index: this.index, total: this.levels.length, name: def.name });
   }
@@ -86,7 +87,7 @@ export class GameSession implements FixedUpdatable, FrameUpdatable {
   private win(): void {
     const isLast = this.index === this.levels.length - 1;
     this.setState(isLast ? 'finished' : 'won');
-    this.events.emit('levelWon', { hole: this.levels[this.index].hole, isLast });
+    this.events.emit('levelWon', { isLast });
   }
 
   private lose(): void {

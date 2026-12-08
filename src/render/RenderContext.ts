@@ -4,18 +4,18 @@ import type { FrameUpdatable } from '../core/GameLoop';
 
 export interface RenderConfig {
   readonly fov: number;
-  readonly cameraPosition: readonly [number, number, number];
-  readonly cameraTarget: readonly [number, number, number];
   readonly background: number;
   readonly maxPixelRatio: number;
   readonly shadowMapSize: number;
   readonly shadowExtent: number;
 }
 
-/** Renderer, scene, fixed camera and flat lighting. Renders once per frame. */
+/** Renderer, scene, camera and flat lighting. Renders once per frame. Something else moves the camera and the sun (see FollowCamera). */
 export class RenderContext implements FrameUpdatable, Disposable {
   readonly scene = new THREE.Scene();
   readonly camera: THREE.PerspectiveCamera;
+  /** The shadow-casting light. */
+  readonly sun: THREE.DirectionalLight;
   private readonly renderer: THREE.WebGLRenderer;
 
   constructor(container: HTMLElement, cfg: RenderConfig) {
@@ -28,17 +28,14 @@ export class RenderContext implements FrameUpdatable, Disposable {
     this.scene.background = new THREE.Color(cfg.background);
 
     this.camera = new THREE.PerspectiveCamera(cfg.fov, window.innerWidth / window.innerHeight, 0.1, 200);
-    this.camera.position.set(...cfg.cameraPosition);
-    this.camera.lookAt(...cfg.cameraTarget);
 
     this.scene.add(new THREE.HemisphereLight(0xffffff, 0x445066, 1.6));
-    const sun = new THREE.DirectionalLight(0xffffff, 1.2);
-    sun.position.set(6, 14, 4);
+    const sun = (this.sun = new THREE.DirectionalLight(0xffffff, 1.2));
     sun.castShadow = true;
     sun.shadow.mapSize.set(cfg.shadowMapSize, cfg.shadowMapSize);
     const e = cfg.shadowExtent;
     Object.assign(sun.shadow.camera, { left: -e, right: e, top: e, bottom: -e });
-    this.scene.add(sun);
+    this.scene.add(sun, sun.target); // the target must be in the scene to move with it
 
     window.addEventListener('resize', this.onResize);
   }

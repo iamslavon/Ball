@@ -30,14 +30,33 @@ export const GameConfig = {
     pullIn: 25, // m/s² toward hole center while over it
     wallSegments: 24, // collision boxes around the cup wall
   },
+  gate: {
+    width: 2.4, // default opening; ball diameter is 1
+    height: 1.6,
+    thickness: 0.15,
+    lineWidth: 0.08,
+    startLineWidth: 0.4, // start/finish line
+  },
+  race: {
+    laps: 3,
+  },
   render: {
     fov: 50,
-    cameraPosition: [0, 14, 11.5] as const,
-    cameraTarget: [0, 0, 0] as const,
     background: 0xcfe1ea, // = water.look.skyHorizon
     maxPixelRatio: 2,
     shadowMapSize: 1024,
     shadowExtent: 15,
+  },
+  camera: {
+    offset: [0, 11.2, 9.2] as const, // from the point it looks at; scale both to zoom, keeping the angle
+    sunOffset: [6, 14, 4] as const,
+    deadZone: 0.8, // m
+    lookAhead: 0.3, // s of travel
+    maxLead: 3, // m
+    smoothing: 3.5, // 1/s
+    zoomOutAtSpeed: 0.25, // 25 % farther at top speed
+    zoomOutBackward: 0.2, // + up to 20 % more when rolling toward the camera
+    zoomSmoothing: 1.5, // 1/s
   },
   water: {
     enabled: true,
@@ -91,6 +110,12 @@ export const GameConfig = {
     samples: 4, // water samples per side under the platform
   },
   effects: {
+    marker: {
+      fill: 0.85, // ring size relative to the opening
+      ringWidth: 0.14, // relative to the ring radius
+      pulseSpeed: 4, // rad/s
+      pulseAmount: 0.06,
+    },
     pulseDurationMs: 700,
     pulseGrowth: 1.8,
     splash: {
@@ -129,6 +154,9 @@ export const GameConfig = {
       chimeDelay: 0.12,
       chimeSpacing: 0.09,
     },
+    gate: { gain: 0.05, notes: [1320] as const, spacing: 0 },
+    lap: { gain: 0.06, notes: [880, 1320] as const, spacing: 0.09 },
+    finish: { gain: 0.07, notes: [880, 1109, 1320, 1760] as const, spacing: 0.1 }, // A major arpeggio
   },
   ui: {
     winMessageDelayMs: 600,

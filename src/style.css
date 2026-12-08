@@ -5,7 +5,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #1d2230; fon
 #overlay { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; flex-direction: column;
            color: #fff; font-size: 34px; font-weight: 700; text-shadow: 0 2px 8px #000a; pointer-events: none; text-align: center; }
 #overlay.visible { display: flex; }
-#overlay small { font-size: 16px; font-weight: 400; opacity: .85; margin-top: 8px; }
+#overlay small { font-size: 16px; font-weight: 400; opacity: .85; margin-top: 8px; white-space: pre-line; }
 
 #menu { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: #0b1a2299; }
 #menu.visible { display: flex; }

@@ -42,9 +42,11 @@ Every change to this project follows these rules. If a change can't, update this
 ## 5. Workflow (git)
 
 - **All changes are made locally**, in the working tree only.
+- **Edit and test right here, in this folder** (C:\Ball). No working in a separate copy or clone (e.g. in the cloud) and copying files over afterwards. Builds and test runs happen on this machine too.
 - **Nothing is committed automatically.** A commit happens only when Viacheslav explicitly asks for it.
 - **Nothing is ever pushed** unless he explicitly asks for that specific push.
 - Before changing a file, start from its current version on disk; never overwrite his edits.
+- **Commit messages:** a short description, one or two sentences. No over-documenting, no `Co-Authored-By` trailer, no session link.
 
 ## Structure
 
@@ -57,8 +59,8 @@ src/
   physics/                 PhysicsWorld, RigidBodyLike, ReferenceFrame, WaveField, FloatingMotion, Buoyancy
   render/                  RenderContext, MaterialLibrary, textures
   audio/                   AudioEngine, synthesized sounds, noise buffers
-  entities/                Ball, Level + LevelRoot (one rigid whole), Platform, Hole, WaterSurface, PulseEffect, SplashEffect
-  gameplay/                GameSession, BallController, rules/
+  entities/                Ball, Level + LevelRoot (one rigid whole), Platform, Hole, Gate, GateMarker, WaterSurface, PulseEffect, SplashEffect
+  gameplay/                GameSession, BallController, rules/ (incl. LapRaceRule: laps through gates)
   input/                   input interfaces + KeyboardInput
   ui/                      Hud, MessageOverlay
 ```
