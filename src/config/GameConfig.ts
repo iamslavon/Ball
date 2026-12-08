@@ -158,7 +158,7 @@ export const GameConfig = {
       chimeDelay: 0.12,
       chimeSpacing: 0.09,
     },
-    gate: { gain: 0.05, notes: [1320] as const, spacing: 0 },
+    gate: { gain: 0.05, notes: [880] as const, spacing: 0 },
     lap: { gain: 0.06, notes: [880, 1320] as const, spacing: 0.09 },
     finish: { gain: 0.07, notes: [880, 1109, 1320, 1760] as const, spacing: 0.1 }, // A major arpeggio
   },
