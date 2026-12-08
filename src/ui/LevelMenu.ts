@@ -9,7 +9,7 @@ export interface LevelMenuHandlers {
 /**
  * Modal level list. While open it owns the keyboard: it listens in the
  * capture phase and stops the event, so game input never sees those keys.
- *   mouse click · ↑/↓ + Enter · digits 1–9 · Esc or L to close
+ *   mouse click · ↑/↓ + Enter · digits 1–9 · Esc or L or a click outside to close
  */
 export class LevelMenu implements Disposable {
   private readonly list: HTMLOListElement;
@@ -39,6 +39,7 @@ export class LevelMenu implements Disposable {
     hint.textContent = '↑↓ + Enter · 1–9 · Esc — close';
 
     window.addEventListener('keydown', this.onKey, { capture: true });
+    root.addEventListener('click', this.onBackdropClick);
   }
 
   get isOpen(): boolean {
@@ -63,6 +64,7 @@ export class LevelMenu implements Disposable {
 
   dispose(): void {
     window.removeEventListener('keydown', this.onKey, { capture: true });
+    this.root.removeEventListener('click', this.onBackdropClick);
     this.root.replaceChildren();
   }
 
@@ -75,6 +77,11 @@ export class LevelMenu implements Disposable {
     this.highlighted = (index + this.items.length) % this.items.length;
     this.items.forEach((b, i) => b.classList.toggle('highlighted', i === this.highlighted));
   }
+
+  /** A tap outside the panel closes the menu (touch devices have no Esc). */
+  private readonly onBackdropClick = (e: MouseEvent): void => {
+    if (e.target === this.root) this.hide();
+  };
 
   private readonly onKey = (e: KeyboardEvent): void => {
     if (!this.open) return;

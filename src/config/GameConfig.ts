@@ -15,6 +15,10 @@ export const GameConfig = {
     linearDamping: 0.05, // air drag — how fast the ball coasts to a stop
     angularDamping: 0.15, // rolling resistance
   },
+  tilt: {
+    maxTilt: 20, // deg from the starting pose for full push
+    deadZone: 2, // deg ignored around it
+  },
   drive: {
     accel: 12, // m/s² while an arrow is held ("gas pedal")
     maxSpeed: 8, // m/s — no more push past this speed in that direction

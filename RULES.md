@@ -61,6 +61,6 @@ src/
   audio/                   AudioEngine, synthesized sounds, noise buffers
   entities/                Ball, Level + LevelRoot (one rigid whole), Platform, Hole, Gate, GateMarker, WaterSurface, PulseEffect, SplashEffect
   gameplay/                GameSession, BallController, rules/ (incl. LapRaceRule: laps through gates)
-  input/                   input interfaces + KeyboardInput
-  ui/                      Hud, MessageOverlay
+  input/                   input interfaces, KeyboardInput, TiltInput (device tilt), TouchButtons, CombinedDirectionInput
+  ui/                      Hud, MessageOverlay, LevelMenu, TapPrompt
 ```

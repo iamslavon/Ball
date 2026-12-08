@@ -30,10 +30,11 @@ export class BallController implements FixedUpdatable, Toggleable {
   fixedUpdate(): void {
     if (!this.enabled) return;
     const { x, z } = this.input.direction;
-    if (x === 0 && z === 0) return;
+    const len = Math.hypot(x, z); // < 1 for analog input (tilt): a gentler push
+    if (len === 0) return;
 
     const v = this.body.velocity;
-    if (v.x * x + v.z * z >= this.cfg.maxSpeed) return;
+    if ((v.x * x + v.z * z) / len >= this.cfg.maxSpeed) return;
 
     const f = this.body.mass * this.cfg.accel;
     this.force.set(x * f, 0, z * f);

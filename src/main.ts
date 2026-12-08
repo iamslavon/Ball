@@ -27,7 +27,12 @@ import { HoleCaptureRule } from './gameplay/rules/HoleCaptureRule';
 import { LapRaceRule, type RaceListener } from './gameplay/rules/LapRaceRule';
 import type { LevelRule } from './gameplay/rules/LevelRule';
 import { SubmergedRule } from './gameplay/rules/SubmergedRule';
+import { CombinedDirectionInput } from './input/CombinedDirectionInput';
+import type { ActionInput, DirectionInput, GameAction } from './input/InputTypes';
 import { KeyboardInput } from './input/KeyboardInput';
+import { TiltInput } from './input/TiltInput';
+import { TouchButtons } from './input/TouchButtons';
+import { isTouchDevice } from './input/isTouchDevice';
 import { LEVELS } from './levels/levels';
 import { Buoyancy } from './physics/Buoyancy';
 import { FloatingMotion, type PointLoad } from './physics/FloatingMotion';
@@ -39,6 +44,7 @@ import { RenderContext } from './render/RenderContext';
 import { Hud } from './ui/Hud';
 import { LevelMenu } from './ui/LevelMenu';
 import { MessageOverlay } from './ui/MessageOverlay';
+import { TapPrompt } from './ui/TapPrompt';
 import { formatTime } from './ui/formatTime';
 
 const el = (id: string) => document.getElementById(id)!;
@@ -72,9 +78,17 @@ const buoyancy = waves
     }, (p) => currentLevel?.hole?.shelters(p) ?? false) // the cup under the hole is dry
   : null;
 
+// Input: keyboard everywhere; on phones/tablets also device tilt + on-screen buttons
+const touch = isTouchDevice();
+const keyboard = new KeyboardInput();
+const tilt = touch ? new TiltInput(cfg.tilt) : null;
+const direction: DirectionInput = tilt ? new CombinedDirectionInput([keyboard, tilt]) : keyboard;
+const actionInputs: ActionInput[] = [keyboard];
+if (touch) actionInputs.push(new TouchButtons(el('touch-buttons'), { restart: '⟲', confirm: '▶', menu: '☰', mute: '♪' }));
+const onAction = (action: GameAction, handler: () => void) => actionInputs.forEach((i) => i.onAction(action, handler));
+
 // Gameplay
-const input = new KeyboardInput();
-const controller = new BallController(input, ball.body, cfg.drive);
+const controller = new BallController(direction, ball.body, cfg.drive);
 const events = new EventBus<GameEvents>();
 let currentLevel: Level | null = null;
 const createLevel = (def: (typeof LEVELS)[number]): Level => {
@@ -132,11 +146,13 @@ const lapSound = new ChimeSound(audio, cfg.audio.lap);
 const finishSound = new ChimeSound(audio, cfg.audio.finish);
 
 // UI
-const hud = new Hud(el('hud'), () => ball.horizontalSpeed, timer, 'Arrows — accelerate/brake · R — restart · L — levels · M — mute');
+const hint = touch ? 'Tilt to roll · ⟲ restart · ▶ next · ☰ levels · ♪ mute' : 'Arrows — accelerate/brake · R — restart · L — levels · M — mute';
+const hud = new Hud(el('hud'), () => ball.horizontalSpeed, timer, hint);
 const overlay = new MessageOverlay(el('overlay'));
 
 events.on('levelStarted', ({ index, total, name }) => {
   camera.snap();
+  tilt?.calibrate(); // the way the device is held now = no tilt
   hud.setLevel(index, total, name);
   if (!currentLevel?.gates.length) {
     hud.clearRace();
@@ -156,19 +172,20 @@ events.on('levelWon', ({ isLast }) => {
     pulse.play(level.root.visuals, finish.x, finish.z, finish.halfWidth);
     finishSound.play();
   }
-  const next = isLast ? 'Enter — play again' : 'Enter — next level';
+  const key = touch ? '▶' : 'Enter';
+  const next = isLast ? `${key} — play again` : `${key} — next level`;
   const best = timer.bestLap;
   const times = level?.gates.length && best !== null ? `Time ${formatTime(timer.total)} · Best lap ${formatTime(best)}\n` : '';
   overlay.show(isLast ? 'All levels complete!' : 'Level complete!', times + next, cfg.ui.winMessageDelayMs);
 });
 events.on('levelLost', () => {
   timer.stop();
-  overlay.show('Fell off', 'R — retry');
+  overlay.show('Fell off', touch ? '⟲ — retry' : 'R — retry');
 });
 
-input.onAction('restart', () => session.restart());
-input.onAction('confirm', () => session.advance());
-input.onAction('mute', () => audio.toggleMute());
+onAction('restart', () => session.restart());
+onAction('confirm', () => session.advance());
+onAction('mute', () => audio.toggleMute());
 
 // Level menu: modal, pauses the game (simulation, rendering, audio) while open
 const menu = new LevelMenu(
@@ -183,7 +200,7 @@ const menu = new LevelMenu(
     },
   },
 );
-input.onAction('menu', () => menu.show(session.levelIndex));
+onAction('menu', () => menu.show(session.levelIndex));
 
 // Loop: forces → water clock → gameplay (incl. floating) → physics step; then visuals → audio → UI → render
 const loop = new GameLoop(cfg.loop.fixedStep, cfg.loop.maxSubSteps).addFixed(controller);
@@ -193,3 +210,12 @@ if (water) loop.addFrame(water, splash);
 loop.addFrame(rolling, hud, camera, render).start();
 
 session.load(0);
+
+// Tilt needs a tap first: iOS asks for sensor permission only from a user gesture
+if (tilt) {
+  new TapPrompt(el('tap-prompt')).show('Tap to start', 'Hold the phone comfortably and tilt it to roll the ball', () => {
+    void tilt.enable().then((ok) => {
+      if (!ok) overlay.show('Tilt is off', 'Motion access was denied — allow it in browser settings and reload', 0);
+    });
+  });
+}
