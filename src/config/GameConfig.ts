@@ -28,6 +28,7 @@ export const GameConfig = {
     cupDepth: 1.3, // ball diameter is 1
     pullDown: 40, // extra m/s² down while over the hole; 0 = pure physics
     pullIn: 25, // m/s² toward hole center while over it
+    wallSegments: 24, // collision boxes around the cup wall
   },
   render: {
     fov: 50,

@@ -39,6 +39,13 @@ Every change to this project follows these rules. If a change can't, update this
 - Folder per layer: `core`, `physics`, `render`, `audio`, `entities`, `gameplay`, `input`, `ui`, `config`, `levels`.
 - Dependencies via npm (bundled and tree-shaken by Vite), no CDNs.
 
+## 5. Workflow (git)
+
+- **All changes are made locally**, in the working tree only.
+- **Nothing is committed automatically.** A commit happens only when Viacheslav explicitly asks for it.
+- **Nothing is ever pushed** unless he explicitly asks for that specific push.
+- Before changing a file, start from its current version on disk; never overwrite his edits.
+
 ## Structure
 
 ```

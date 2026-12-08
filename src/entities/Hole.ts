@@ -5,13 +5,14 @@ import type { FixedUpdatable } from '../core/GameLoop';
 import type { HoleDef } from '../levels/LevelDef';
 import type { ReferenceFrame } from '../physics/ReferenceFrame';
 import type { RigidBodyLike, Vec3Like } from '../physics/RigidBodyLike';
-import { trimeshFromGeometry } from '../physics/trimeshFromGeometry';
+import type { CollisionPart } from '../physics/PhysicsWorld';
 import type { LevelBuild } from './LevelRoot';
 
 export interface HoleConfig {
   readonly cupDepth: number;
   readonly pullDown: number;
   readonly pullIn: number;
+  readonly wallSegments: number; // boxes in the collision ring of the cup wall
 }
 
 export interface CupMaterials {
@@ -63,15 +64,38 @@ export class Hole implements FixedUpdatable, Disposable {
     build.visuals.add(walls, floor, mask);
 
     build.addCollision([
-      { shape: trimeshFromGeometry(wallGeometry), offset: new CANNON.Vec3(x, 0, z) },
+      ...Hole.wallRing(x, z, r, D, cfg.wallSegments),
       { shape: new CANNON.Box(new CANNON.Vec3(r, 0.1, r)), offset: new CANNON.Vec3(x, -D - 0.1, z) },
     ]);
+  }
+
+  /**
+   * Cup wall collision: a ring of thin boxes from the plate top (y = 0) down to
+   * the floor. Boxes, not a triangle mesh: cannon-es sphere-vs-trimesh contacts
+   * can launch a ball wedged in a tight cup at several m/s.
+   */
+  private static wallRing(x: number, z: number, r: number, depth: number, segments: number): CollisionPart[] {
+    const thickness = 0.2;
+    const center = r + thickness / 2;
+    const halfLength = (Math.PI * center) / segments * 1.1; // slight overlap so no gaps
+    const shape = new CANNON.Box(new CANNON.Vec3(thickness / 2, depth / 2, halfLength)); // shared by all segments
+    return Array.from({ length: segments }, (_, i) => {
+      const a = (i / segments) * Math.PI * 2;
+      const orientation = new CANNON.Quaternion().setFromAxisAngle(new CANNON.Vec3(0, 1, 0), -a); // local x → radial
+      return { shape, offset: new CANNON.Vec3(x + Math.cos(a) * center, -depth / 2, z + Math.sin(a) * center), orientation };
+    });
   }
 
   /** True when a body's center is inside the hole and below the plate surface. */
   hasCaptured(p: Vec3Like): boolean {
     const l = this.toLocal(p);
     return this.isOver(l) && l.y < -this.targetRadius * 0.5;
+  }
+
+  /** True when a body's center is in the hole's dry shaft (above the cup floor, up to just over the plate). */
+  shelters(p: Vec3Like): boolean {
+    const l = this.toLocal(p);
+    return this.isOver(l) && l.y < this.targetRadius && l.y > -this.cfg.cupDepth - this.targetRadius;
   }
 
   fixedUpdate(_dt: number): void {

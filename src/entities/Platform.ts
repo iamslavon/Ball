@@ -83,7 +83,8 @@ export class Platform implements Disposable {
       z0: Math.max(b.z0, hole.z - e),
       z1: Math.min(b.z1, hole.z + e),
     };
-    const tileGeometry = Platform.slabGeometry(tile, t, hole);
+    // Only the flat top of the tile: the hole's vertical wall is the cup's box ring (see Hole)
+    const tileGeometry = Platform.topSurface(tile, hole);
     const parts: CollisionPart[] = [{ shape: trimeshFromGeometry(tileGeometry) }];
     tileGeometry.dispose(); // only needed to build the collision shape
 
@@ -109,6 +110,13 @@ export class Platform implements Disposable {
         shape: new CANNON.Box(new CANNON.Vec3((r.x1 - r.x0) / 2, t / 2, (r.z1 - r.z0) / 2)),
         offset: new CANNON.Vec3((r.x0 + r.x1) / 2, -t / 2, (r.z0 + r.z1) / 2),
       }));
+  }
+
+  /** Flat rectangle at y = 0 with a round hole (no thickness). */
+  private static topSurface(r: Rect, hole: LocalHole): THREE.BufferGeometry {
+    const shape = new THREE.Shape().moveTo(r.x0, -r.z1).lineTo(r.x1, -r.z1).lineTo(r.x1, -r.z0).lineTo(r.x0, -r.z0).closePath();
+    shape.holes.push(new THREE.Path().absarc(hole.x, -hole.z, hole.radius, 0, Math.PI * 2, true));
+    return new THREE.ShapeGeometry(shape, 48).rotateX(-Math.PI / 2);
   }
 
   /** Extruded rectangle (optionally with a round hole), top face at y = 0. */

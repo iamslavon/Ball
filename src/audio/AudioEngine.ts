@@ -20,6 +20,7 @@ export class AudioEngine implements AudioOutput, Disposable {
   readonly output: GainNode;
   private unlocked = false;
   private muted = false;
+  private paused = false;
 
   constructor(cfg: AudioEngineConfig, private readonly target: Window = window) {
     this.output = this.context.createGain();
@@ -33,6 +34,12 @@ export class AudioEngine implements AudioOutput, Disposable {
 
   get isMuted(): boolean {
     return this.muted;
+  }
+
+  /** Silence while the game is paused (menus); independent of the player's mute. */
+  setPaused(paused: boolean): void {
+    this.paused = paused;
+    this.applyState();
   }
 
   toggleMute(): boolean {
@@ -54,7 +61,7 @@ export class AudioEngine implements AudioOutput, Disposable {
   };
 
   private readonly applyState = (): void => {
-    if (this.muted || document.hidden) void this.context.suspend();
+    if (this.muted || this.paused || document.hidden) void this.context.suspend();
     else if (this.unlocked) void this.context.resume();
   };
 

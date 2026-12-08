@@ -32,6 +32,7 @@ import { WaveField } from './physics/WaveField';
 import { MaterialLibrary } from './render/MaterialLibrary';
 import { RenderContext } from './render/RenderContext';
 import { Hud } from './ui/Hud';
+import { LevelMenu } from './ui/LevelMenu';
 import { MessageOverlay } from './ui/MessageOverlay';
 
 const el = (id: string) => document.getElementById(id)!;
@@ -60,7 +61,7 @@ const buoyancy = waves
       splash.play(s.x, s.y, s.z, s.speed);
       water?.addSplash(s.x, s.z, s.speed / cfg.water.foam.fullSpeed);
       splashSound.play(s.speed);
-    })
+    }, (p) => currentLevel?.hole.shelters(p) ?? false) // the cup under the hole is dry
   : null;
 
 // Gameplay
@@ -103,7 +104,7 @@ const holeSound = new HoleSound(audio, noise.white, cfg.audio.hole);
 const splashSound = new SplashSound(audio, noise.white, cfg.audio.splash);
 
 // UI
-const hud = new Hud(el('hud'), () => ball.horizontalSpeed, 'Arrows — accelerate/brake · R — restart · M — mute');
+const hud = new Hud(el('hud'), () => ball.horizontalSpeed, 'Arrows — accelerate/brake · R — restart · L — levels · M — mute');
 const overlay = new MessageOverlay(el('overlay'));
 
 events.on('levelStarted', ({ index, total, name }) => {
@@ -125,6 +126,21 @@ events.on('levelLost', () => overlay.show('Fell off', 'R — retry'));
 input.onAction('restart', () => session.restart());
 input.onAction('confirm', () => session.advance());
 input.onAction('mute', () => audio.toggleMute());
+
+// Level menu: modal, pauses the game (simulation, rendering, audio) while open
+const menu = new LevelMenu(
+  el('menu'),
+  LEVELS.map((l) => l.name),
+  {
+    onPick: (index) => session.load(index),
+    onOpenChange: (open) => {
+      audio.setPaused(open);
+      if (open) loop.stop();
+      else loop.start();
+    },
+  },
+);
+input.onAction('menu', () => menu.show(session.levelIndex));
 
 // Loop: forces → water clock → gameplay (incl. floating) → physics step; then visuals → audio → UI → render
 const loop = new GameLoop(cfg.loop.fixedStep, cfg.loop.maxSubSteps).addFixed(controller);

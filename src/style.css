@@ -6,3 +6,16 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #1d2230; fon
            color: #fff; font-size: 34px; font-weight: 700; text-shadow: 0 2px 8px #000a; pointer-events: none; text-align: center; }
 #overlay.visible { display: flex; }
 #overlay small { font-size: 16px; font-weight: 400; opacity: .85; margin-top: 8px; }
+
+#menu { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: #0b1a2299; }
+#menu.visible { display: flex; }
+#menu .panel { background: #f4efe3; color: #23303b; border-radius: 10px; padding: 18px 20px 14px; min-width: 260px; box-shadow: 0 10px 40px #0006; }
+#menu h2 { margin: 0 0 10px; font-size: 18px; }
+#menu ol { list-style: none; margin: 0; padding: 0; }
+#menu button { width: 100%; display: flex; align-items: center; gap: 10px; text-align: left; font: inherit; font-size: 15px;
+               padding: 8px 10px; margin: 2px 0; border: 0; border-radius: 6px; background: transparent; color: inherit; cursor: pointer; }
+#menu button.highlighted { background: #e2d7bf; }
+#menu button.current { font-weight: 700; }
+#menu .num { display: inline-block; width: 22px; height: 22px; line-height: 22px; text-align: center; border-radius: 50%;
+             background: #ff6b3d; color: #fff; font-size: 12px; font-weight: 700; }
+#menu .hint { margin-top: 10px; font-size: 12px; opacity: .6; }

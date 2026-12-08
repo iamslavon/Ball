@@ -41,6 +41,10 @@ export class GameSession implements FixedUpdatable, FrameUpdatable {
     return this._state;
   }
 
+  get levelIndex(): number {
+    return this.index;
+  }
+
   load(index: number): void {
     this.level?.dispose();
     this.index = index;

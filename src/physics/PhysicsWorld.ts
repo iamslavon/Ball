@@ -1,10 +1,11 @@
 import * as CANNON from 'cannon-es';
 import type { FixedUpdatable } from '../core/GameLoop';
 
-/** A shape placed relative to its body. */
+/** A shape placed (and optionally rotated) relative to its body. */
 export interface CollisionPart {
   readonly shape: CANNON.Shape;
   readonly offset?: CANNON.Vec3;
+  readonly orientation?: CANNON.Quaternion;
 }
 
 export interface PhysicsConfig {

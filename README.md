@@ -14,7 +14,7 @@ npm run build      # typecheck + production build into dist/
 
 ## Controls
 
-Arrows: accelerate / brake · R: restart · Enter: next level · M: mute
+Arrows: accelerate / brake · R: restart · Enter: next level · L or Esc: level list · M: mute
 
 ## Where things are
 

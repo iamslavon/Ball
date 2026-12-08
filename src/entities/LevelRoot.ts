@@ -34,7 +34,7 @@ export class LevelRoot implements LevelBuild, FrameUpdatable, Disposable {
   }
 
   addCollision(parts: readonly CollisionPart[]): void {
-    for (const p of parts) this.body.addShape(p.shape, p.offset);
+    for (const p of parts) this.body.addShape(p.shape, p.offset, p.orientation);
   }
 
   frameUpdate(): void {

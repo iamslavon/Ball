@@ -16,7 +16,7 @@ export const DEFAULT_BINDINGS: KeyBindings = {
   down: ['ArrowDown'],
   left: ['ArrowLeft'],
   right: ['ArrowRight'],
-  actions: { restart: ['KeyR'], confirm: ['Enter', 'NumpadEnter'], mute: ['KeyM'] },
+  actions: { restart: ['KeyR'], confirm: ['Enter', 'NumpadEnter'], mute: ['KeyM'], menu: ['KeyL', 'Escape'] },
 };
 
 export class KeyboardInput implements DirectionInput, ActionInput, Disposable {
