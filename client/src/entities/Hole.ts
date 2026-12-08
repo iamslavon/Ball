@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import * as CANNON from 'cannon-es';
 import type { Disposable } from '../core/Disposable';
 import type { FixedUpdatable } from '../core/GameLoop';
-import type { HoleDef } from '../levels/LevelDef';
+import type { HoleDef } from '@shared/levels/LevelDef';
 import type { ReferenceFrame } from '../physics/ReferenceFrame';
 import type { RigidBodyLike, Vec3Like } from '../physics/RigidBodyLike';
 import type { CollisionPart } from '../physics/PhysicsWorld';

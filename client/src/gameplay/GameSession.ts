@@ -1,7 +1,7 @@
 import type { EventBus } from '../core/EventBus';
 import type { FixedUpdatable, FrameUpdatable } from '../core/GameLoop';
 import type { Level } from '../entities/Level';
-import type { LevelDef } from '../levels/LevelDef';
+import type { LevelDef } from '@shared/levels/LevelDef';
 import type { Toggleable } from './BallController';
 import type { LevelRule } from './rules/LevelRule';
 

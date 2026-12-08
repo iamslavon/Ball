@@ -8,18 +8,6 @@ import type { LevelDef } from './LevelDef';
  */
 export const LEVELS: readonly LevelDef[] = [
   {
-    // Open field, four gates in a loop: bottom → right → top → left
-    name: 'Oval',
-    start: { x: -2.5, z: 4.5 },
-    gates: [
-      { x: 0, z: 4.5, heading: 90 }, // start/finish
-      { x: 5, z: 0, heading: 0 },
-      { x: 0, z: -4.5, heading: 270 },
-      { x: -5, z: 0, heading: 180 },
-    ],
-    platforms: [{ x: 0, z: 0, w: 15, d: 13 }], // x −7.5..7.5, z −6.5..6.5
-  },
-  {
     // A 2.5 m wide ring around open water: brake before the corners
     name: 'Ring',
     start: { x: -3, z: 5.75 },
@@ -35,20 +23,6 @@ export const LEVELS: readonly LevelDef[] = [
       { x: -6.25, z: 0, w: 2.5, d: 9 }, // left, x −7.5..−5
       { x: 6.25, z: 0, w: 2.5, d: 9 }, // right, x 5..7.5
     ],
-  },
-  {
-    // Gates turned against the flow: tight turns between them
-    name: 'Hairpins',
-    start: { x: -5.5, z: 4.5 },
-    gates: [
-      { x: -3, z: 4.5, heading: 90 }, // start/finish
-      { x: 4.5, z: 2, heading: 0 },
-      { x: 1, z: -1, heading: 270 },
-      { x: 3, z: -4.5, heading: 90 },
-      { x: -4.5, z: -3.5, heading: 270 },
-      { x: -5, z: 1, heading: 180 },
-    ],
-    platforms: [{ x: 0, z: 0, w: 15, d: 14 }], // x −7.5..7.5, z −7..7
   },
   {
     // Big test track (~42 × 34 m): wide plazas joined by narrow bridges and a long straight over the water.

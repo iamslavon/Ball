@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import * as CANNON from 'cannon-es';
 import type { Disposable } from '../core/Disposable';
-import type { GateDef } from '../levels/LevelDef';
+import type { GateDef } from '@shared/levels/LevelDef';
 import type { ReferenceFrame } from '../physics/ReferenceFrame';
 import type { Vec3Like } from '../physics/RigidBodyLike';
 import type { LevelBuild } from './LevelRoot';

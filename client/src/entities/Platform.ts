@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import * as CANNON from 'cannon-es';
 import type { Disposable } from '../core/Disposable';
-import type { HoleDef, PlatformDef } from '../levels/LevelDef';
+import type { HoleDef, PlatformDef } from '@shared/levels/LevelDef';
 import type { CollisionPart } from '../physics/PhysicsWorld';
 import { trimeshFromGeometry } from '../physics/trimeshFromGeometry';
 import type { LevelBuild } from './LevelRoot';

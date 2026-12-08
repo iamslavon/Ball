@@ -12,7 +12,8 @@
     "noFallthroughCasesInSwitch": true,
     "isolatedModules": true,
     "noEmit": true,
-    "skipLibCheck": true
+    "skipLibCheck": true,
+    "paths": { "@shared/*": ["../shared/src/*"] }
   },
-  "include": ["src"]
+  "include": ["src", "../shared/src"]
 }

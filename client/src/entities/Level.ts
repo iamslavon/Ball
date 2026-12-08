@@ -1,7 +1,7 @@
 import * as CANNON from 'cannon-es';
 import { DisposableBag, type Disposable } from '../core/Disposable';
 import type { FixedUpdatable, FrameUpdatable } from '../core/GameLoop';
-import type { LevelDef } from '../levels/LevelDef';
+import type { LevelDef } from '@shared/levels/LevelDef';
 import type { RigidBodyLike } from '../physics/RigidBodyLike';
 import { Gate, type GateConfig, type GateMaterials } from './Gate';
 import { Hole, type CupMaterials, type HoleConfig } from './Hole';

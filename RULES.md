@@ -7,7 +7,7 @@ Every change to this project follows these rules. If a change can't, update this
 | Principle | What it means here |
 |---|---|
 | **S** — Single responsibility | One class = one job. `Ball` owns body + mesh. `BallController` turns input into force. `GameSession` runs level flow. `Hud` only displays. |
-| **O** — Open/closed | Extend by **adding** a class, not editing existing ones. New win/lose condition → new `LevelRule`. New input device → new `DirectionInput`. New level → data in `levels/levels.ts`. |
+| **O** — Open/closed | Extend by **adding** a class, not editing existing ones. New win/lose condition → new `LevelRule`. New input device → new `DirectionInput`. New level → data in `shared/src/levels/levels.ts`. |
 | **L** — Liskov | Any implementation of an interface is a drop-in replacement (e.g. `GamepadInput` for `KeyboardInput`). No `instanceof` checks on abstractions. |
 | **I** — Interface segregation | Small interfaces: `FixedUpdatable`, `FrameUpdatable`, `Disposable`, `DirectionInput`, `ActionInput`, `LevelRule`, `RigidBodyLike`. Depend only on what you use. |
 | **D** — Dependency inversion | Classes get dependencies via the constructor and depend on interfaces. **Only `main.ts` (composition root) creates concrete objects and wires them.** No singletons, no global state, no importing the config inside components. |
@@ -15,7 +15,7 @@ Every change to this project follows these rules. If a change can't, update this
 ## 2. Reusable components
 
 - A component knows nothing about the specific game or level. Config and data come in, behaviour comes out.
-- Tuning values live only in `config/GameConfig.ts`; level layouts only in `levels/`. No magic numbers in components.
+- Tuning values live only in `client/src/config/GameConfig.ts`; level layouts only in `shared/src/levels/`. No magic numbers in components.
 - Gameplay code never touches the DOM. UI code never touches physics.
 - Layers depend downward only: `ui`/`gameplay`/`audio` → `entities` → `physics`/`render` → `core`. `core` depends on nothing.
 - Sounds depend on small source interfaces (e.g. `RollingSource`), never on `Ball` or physics directly.
@@ -51,16 +51,23 @@ Every change to this project follows these rules. If a change can't, update this
 ## Structure
 
 ```
-src/
-  main.ts                  composition root: the only place that wires concrete classes
-  config/GameConfig.ts     all tuning values
-  levels/                  level types + data
-  core/                    GameLoop, EventBus, Disposable (engine-agnostic)
-  physics/                 PhysicsWorld, RigidBodyLike, ReferenceFrame, WaveField, FloatingMotion, Buoyancy
-  render/                  RenderContext, MaterialLibrary, textures
-  audio/                   AudioEngine, synthesized sounds, noise buffers
-  entities/                Ball, Level + LevelRoot (one rigid whole), Platform, Hole, Gate, GateMarker, WaterSurface, PulseEffect, SplashEffect
-  gameplay/                GameSession, BallController, rules/ (incl. LapRaceRule: laps through gates)
-  input/                   input interfaces, KeyboardInput, TiltInput (device tilt), TouchButtons, CombinedDirectionInput
-  ui/                      Hud, MessageOverlay, LevelMenu, TapPrompt
+client/                    the game (Vite); deployed to GitHub Pages
+  src/
+    main.ts                composition root: the only place that wires concrete classes
+    config/GameConfig.ts   all tuning values
+    core/                  GameLoop, EventBus, Disposable (engine-agnostic)
+    physics/               PhysicsWorld, RigidBodyLike, ReferenceFrame, WaveField, FloatingMotion, Buoyancy
+    render/                RenderContext, MaterialLibrary, textures
+    audio/                 AudioEngine, synthesized sounds, noise buffers
+    entities/              Ball, Level + LevelRoot (one rigid whole), Platform, Hole, Gate, GateMarker, WaterSurface, PulseEffect, SplashEffect
+    gameplay/              GameSession, BallController, rules/ (incl. LapRaceRule: laps through gates)
+    input/                 input interfaces, KeyboardInput, TiltInput (device tilt), TouchButtons, CombinedDirectionInput
+    ui/                    Hud, MessageOverlay, LevelMenu, TapPrompt
+editor/                    track editor (Vite); src/main.ts is its composition root
+shared/src/levels/         track format (LevelDef) + built-in tracks; imported as `@shared/...` by client and editor
+backend/                   ASP.NET Core API (src/Ball.Api): EF Core + SQLite, Dockerfile, docker-compose.yml
 ```
+
+- `shared/` is plain data and types: no DOM, no three.js, no physics. Client and editor may import it; it imports nothing from them.
+- Backend stores a track as JSON in the shared track format.
+- Backend: one class per file, dependencies via DI (constructor injection), endpoints grouped per feature in `Endpoints/`.

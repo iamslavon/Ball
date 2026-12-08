@@ -33,7 +33,7 @@ import { KeyboardInput } from './input/KeyboardInput';
 import { TiltInput } from './input/TiltInput';
 import { TouchButtons } from './input/TouchButtons';
 import { isTouchDevice } from './input/isTouchDevice';
-import { LEVELS } from './levels/levels';
+import { LEVELS } from '@shared/levels/levels';
 import { Buoyancy } from './physics/Buoyancy';
 import { FloatingMotion, type PointLoad } from './physics/FloatingMotion';
 import { PhysicsWorld } from './physics/PhysicsWorld';

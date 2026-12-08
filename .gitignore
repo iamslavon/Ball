@@ -1,2 +1,10 @@
 node_modules/
 dist/
+.vite/
+
+# .NET
+bin/
+obj/
+*.db
+*.db-shm
+*.db-wal
