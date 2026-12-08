@@ -6,6 +6,9 @@ import { createCheckerTexture } from './createCheckerTexture';
 export class MaterialLibrary implements Disposable {
   readonly plateTop = new THREE.MeshLambertMaterial({ color: 0xe9dfc8 });
   readonly plateSide = new THREE.MeshLambertMaterial({ color: 0xb9a882 });
+  /** Ramp slopes: darker than flat tops, so slopes stand out (lighting alone barely shows a gentle slope). */
+  readonly rampTop = new THREE.MeshLambertMaterial({ color: 0xcdbb94 });
+  readonly wall = new THREE.MeshLambertMaterial({ color: 0x8a7a5c });
   readonly cupWall = new THREE.MeshLambertMaterial({ color: 0x2b3a4c, side: THREE.BackSide });
   readonly cupFloor = new THREE.MeshLambertMaterial({ color: 0x1a2330 });
   readonly depthMask = new THREE.MeshBasicMaterial({ colorWrite: false });
@@ -31,6 +34,8 @@ export class MaterialLibrary implements Disposable {
     for (const m of [
       this.plateTop,
       this.plateSide,
+      this.rampTop,
+      this.wall,
       this.cupWall,
       this.cupFloor,
       this.depthMask,

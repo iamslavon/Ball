@@ -25,10 +25,10 @@ export class PulseEffect implements FrameUpdatable, Disposable {
     this.mesh.visible = false;
   }
 
-  /** Plays at (x, z) on `parent`'s surface (parent-local coordinates). */
-  play(parent: THREE.Object3D, x: number, z: number, radius: number): void {
+  /** Plays on a surface at (x, y, z) of `parent` (parent-local coordinates). */
+  play(parent: THREE.Object3D, x: number, y: number, z: number, radius: number): void {
     if (this.mesh.parent !== parent) parent.add(this.mesh);
-    this.mesh.position.set(x, 0.01, z);
+    this.mesh.position.set(x, y + 0.01, z);
     this.baseScale = radius;
     this.progress = 0;
     this.mesh.visible = true;

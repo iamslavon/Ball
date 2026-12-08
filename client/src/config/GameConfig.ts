@@ -41,6 +41,16 @@ export const GameConfig = {
     lineWidth: 0.08,
     startLineWidth: 0.4, // start/finish line
   },
+  wall: {
+    height: 0.8, // default; the ball is 1 m across
+    thickness: 0.3,
+  },
+  block: {
+    skirt: 0.5, // = level.plateThickness: reaches as deep as the plates
+    rampRunPerHeight: 4, // default slope ≈ 14°; steeper ramps are hard to climb at gravity −32
+    narrowWidth: 2.4,
+    rampThickness: 0.4,
+  },
   race: {
     laps: 3,
   },

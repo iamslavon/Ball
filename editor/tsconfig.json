@@ -13,7 +13,12 @@
     "isolatedModules": true,
     "noEmit": true,
     "skipLibCheck": true,
-    "paths": { "@shared/*": ["../shared/src/*"] }
+    "paths": {
+      "@shared/*": ["../shared/src/*"],
+      "@game/*": ["../client/src/*"],
+      "three": ["./node_modules/@types/three/index.d.ts"], // the game's files use the editor's copy (one set of three.js types)
+      "cannon-es": ["./node_modules/cannon-es/dist/cannon-es.d.ts"]
+    }
   },
   "include": ["src", "../shared/src"]
 }

@@ -29,10 +29,14 @@ export interface GateReading {
   along: number;
   /** Signed distance sideways from the gate's center line. */
   lateral: number;
+  /** Height above the surface the gate stands on. */
+  rise: number;
 }
 
 export interface GateSensor {
   readonly halfWidth: number;
+  /** Opening height (surface to the bar). */
+  readonly height: number;
   /** Reading for a world point. Returns a reused object: read it before the next call. */
   sense(p: Vec3Like): Readonly<GateReading>;
 }
@@ -40,6 +44,8 @@ export interface GateSensor {
 /** Placement of a gate in the level's frame, for anything that marks it. */
 export interface GatePose {
   readonly x: number;
+  /** Surface height it stands on. */
+  readonly y: number;
   readonly z: number;
   /** Rotation about Y that turns local −z into the pass direction. */
   readonly yaw: number;
@@ -55,6 +61,7 @@ export interface GatePose {
  */
 export class Gate implements GateSensor, GatePose, Disposable {
   readonly x: number;
+  readonly y: number;
   readonly z: number;
   readonly yaw: number;
   readonly halfWidth: number;
@@ -65,7 +72,7 @@ export class Gate implements GateSensor, GatePose, Disposable {
   private readonly geometries: THREE.BufferGeometry[];
   private readonly world = new CANNON.Vec3();
   private readonly local = new CANNON.Vec3();
-  private readonly reading: GateReading = { along: 0, lateral: 0 };
+  private readonly reading: GateReading = { along: 0, lateral: 0, rise: 0 };
 
   constructor(
     build: LevelBuild,
@@ -80,6 +87,7 @@ export class Gate implements GateSensor, GatePose, Disposable {
     const t = cfg.thickness;
     const H = cfg.height;
     this.x = def.x;
+    this.y = def.y ?? 0;
     this.z = def.z;
     this.yaw = -h; // local x → (cos h, sin h) sideways, local −z → (sin h, −cos h) forward
     this.halfWidth = w / 2;
@@ -102,7 +110,7 @@ export class Gate implements GateSensor, GatePose, Disposable {
       this.group.add(post);
     }
     this.group.add(new THREE.Mesh(barGeometry, material), new THREE.Mesh(lineGeometry, material));
-    this.group.position.set(def.x, 0, def.z);
+    this.group.position.set(def.x, this.y, def.z);
     this.group.rotation.y = this.yaw;
     build.visuals.add(this.group);
 
@@ -113,7 +121,7 @@ export class Gate implements GateSensor, GatePose, Disposable {
     build.addCollision(
       [-1, 1].map((side) => ({
         shape: postShape,
-        offset: new CANNON.Vec3(def.x + side * sideX, (H + t) / 2, def.z + side * sideZ),
+        offset: new CANNON.Vec3(def.x + side * sideX, this.y + (H + t) / 2, def.z + side * sideZ),
         orientation,
       })),
     );
@@ -126,6 +134,7 @@ export class Gate implements GateSensor, GatePose, Disposable {
     const dz = l.z - this.z;
     this.reading.along = dx * this.dirX + dz * this.dirZ;
     this.reading.lateral = -dx * this.dirZ + dz * this.dirX;
+    this.reading.rise = l.y - this.y;
     return this.reading;
   }
 

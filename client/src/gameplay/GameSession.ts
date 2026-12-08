@@ -56,7 +56,7 @@ export class GameSession implements FixedUpdatable, FrameUpdatable {
   /** Back to the start of the current level (level geometry is reused). */
   restart(): void {
     const def = this.levels[this.index];
-    const p = this.level!.surfacePoint(def.start.x, def.start.z); // level may be moving
+    const p = this.level!.surfacePoint(def.start.x, def.start.y ?? 0, def.start.z); // level may be moving
     this.player.placeAt(p.x, p.y, p.z);
     for (const rule of this.rules) rule.reset?.();
     this.setState('playing');

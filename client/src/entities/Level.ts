@@ -2,27 +2,26 @@ import * as CANNON from 'cannon-es';
 import { DisposableBag, type Disposable } from '../core/Disposable';
 import type { FixedUpdatable, FrameUpdatable } from '../core/GameLoop';
 import type { LevelDef } from '@shared/levels/LevelDef';
+import { levelBounds, type Bounds } from '@shared/levels/footprint';
 import type { RigidBodyLike } from '../physics/RigidBodyLike';
+import { Block, type BlockConfig, type BlockMaterials } from './Block';
 import { Gate, type GateConfig, type GateMaterials } from './Gate';
 import { Hole, type CupMaterials, type HoleConfig } from './Hole';
 import { LevelRoot } from './LevelRoot';
-import { Platform, type PlatformConfig, type PlatformMaterials } from './Platform';
+import { Platform, type PlatformConfig } from './Platform';
+import { Wall, type WallConfig, type WallMaterials } from './Wall';
 import type { WorldContext } from './WorldContext';
+
+export type { Bounds };
 
 export interface LevelConfig {
   readonly platform: PlatformConfig;
   readonly hole: HoleConfig;
   readonly gate: GateConfig;
+  readonly wall: WallConfig;
+  readonly block: BlockConfig;
   /** True if something will move the level (waves, …). */
   readonly movable: boolean;
-}
-
-/** Axis-aligned footprint on the ground plane (level-local). */
-export interface Bounds {
-  readonly minX: number;
-  readonly maxX: number;
-  readonly minZ: number;
-  readonly maxZ: number;
 }
 
 /**
@@ -42,7 +41,7 @@ export class Level implements FixedUpdatable, FrameUpdatable, Disposable {
 
   constructor(
     ctx: WorldContext,
-    materials: PlatformMaterials & CupMaterials & GateMaterials,
+    materials: BlockMaterials & CupMaterials & GateMaterials & WallMaterials,
     readonly def: LevelDef,
     cfg: LevelConfig,
     player: RigidBodyLike,
@@ -52,22 +51,24 @@ export class Level implements FixedUpdatable, FrameUpdatable, Disposable {
     for (const p of def.platforms) {
       this.resources.add(new Platform(this.root, materials, p, cfg.platform, def.hole ?? null));
     }
+    for (const w of def.walls ?? []) this.resources.add(new Wall(this.root, materials, w, cfg.wall));
+    for (const b of def.blocks ?? []) this.resources.add(new Block(this.root, materials, b, cfg.block));
     this.hole = def.hole
       ? this.resources.add(new Hole(this.root, materials, def.hole, cfg.hole, player, playerRadius, this.root.body))
       : null;
     this.gates = def.gates.map((g, i) =>
       this.resources.add(new Gate(this.root, materials, g, cfg.gate, i === 0, this.root.body)),
     );
-    this.bounds = Level.boundsOf(def);
+    this.bounds = levelBounds(def, cfg.block.rampRunPerHeight);
   }
 
   attach(behaviour: FixedUpdatable): void {
     this.behaviours.push(behaviour);
   }
 
-  /** World position of a point on the plate surface (level-local x, z). */
-  surfacePoint(x: number, z: number): CANNON.Vec3 {
-    return this.root.body.pointToWorldFrame(this.tmp.set(x, 0, z), new CANNON.Vec3());
+  /** World position of a level-local point (e.g. on a surface). */
+  surfacePoint(x: number, y: number, z: number): CANNON.Vec3 {
+    return this.root.body.pointToWorldFrame(this.tmp.set(x, y, z), new CANNON.Vec3());
   }
 
   fixedUpdate(dt: number): void {
@@ -81,15 +82,5 @@ export class Level implements FixedUpdatable, FrameUpdatable, Disposable {
 
   dispose(): void {
     this.resources.dispose();
-  }
-
-  private static boundsOf(def: LevelDef): Bounds {
-    const ps = def.platforms;
-    return {
-      minX: Math.min(...ps.map((p) => p.x - p.w / 2)),
-      maxX: Math.max(...ps.map((p) => p.x + p.w / 2)),
-      minZ: Math.min(...ps.map((p) => p.z - p.d / 2)),
-      maxZ: Math.max(...ps.map((p) => p.z + p.d / 2)),
-    };
   }
 }

@@ -21,7 +21,7 @@ export interface RaceListener {
  * Win after `laps` laps through the gates, in order (either way through).
  * gates[0] is start/finish: the first pass starts lap 1, each later pass
  * completes a lap. A gate counts when the body's center crosses its line
- * between the posts, in either direction. Other gates are ignored.
+ * between the posts and below the bar, in either direction (passing under or over a raised gate doesn't count). Other gates are ignored.
  */
 export class LapRaceRule implements LevelRule {
   private next = 0;
@@ -56,7 +56,11 @@ export class LapRaceRule implements LevelRule {
     const gate = this.gates[this.next];
     const r = gate.sense(this.body.position);
     const crossed =
-      !Number.isNaN(this.prevAlong) && this.prevAlong < 0 !== r.along < 0 && Math.abs(r.lateral) < gate.halfWidth;
+      !Number.isNaN(this.prevAlong) &&
+      this.prevAlong < 0 !== r.along < 0 &&
+      Math.abs(r.lateral) < gate.halfWidth &&
+      r.rise > 0 &&
+      r.rise < gate.height;
     this.prevAlong = r.along;
     if (!crossed) return null;
 

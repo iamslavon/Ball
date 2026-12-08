@@ -10,7 +10,7 @@ Every change to this project follows these rules. If a change can't, update this
 | **O** — Open/closed | Extend by **adding** a class, not editing existing ones. New win/lose condition → new `LevelRule`. New input device → new `DirectionInput`. New level → data in `shared/src/levels/levels.ts`. |
 | **L** — Liskov | Any implementation of an interface is a drop-in replacement (e.g. `GamepadInput` for `KeyboardInput`). No `instanceof` checks on abstractions. |
 | **I** — Interface segregation | Small interfaces: `FixedUpdatable`, `FrameUpdatable`, `Disposable`, `DirectionInput`, `ActionInput`, `LevelRule`, `RigidBodyLike`. Depend only on what you use. |
-| **D** — Dependency inversion | Classes get dependencies via the constructor and depend on interfaces. **Only `main.ts` (composition root) creates concrete objects and wires them.** No singletons, no global state, no importing the config inside components. |
+| **D** — Dependency inversion | Classes get dependencies via the constructor and depend on interfaces. **Only the composition root (`startGame.ts` in the client, `main.ts` in the editor) creates concrete objects and wires them.** No singletons, no global state, no importing the config inside components. |
 
 ## 2. Reusable components
 
@@ -39,7 +39,25 @@ Every change to this project follows these rules. If a change can't, update this
 - Folder per layer: `core`, `physics`, `render`, `audio`, `entities`, `gameplay`, `input`, `ui`, `config`, `levels`.
 - Dependencies via npm (bundled and tree-shaken by Vite), no CDNs.
 
-## 5. Workflow (git)
+## 5. Backend (.NET)
+
+**Architecture:** simplified Clean Architecture, three projects. Dependencies point inward only: `Ball.Api` → `Ball.Application` → `Ball.Domain`.
+
+| Project | What lives there |
+|---|---|
+| `Ball.Domain` | Entities and their rules (e.g. `Track.Create` validates). Depends on nothing. |
+| `Ball.Application` | Use cases (one handler per use case, e.g. `ListTracksHandler`), DTOs, and the abstractions it needs (e.g. `ITrackRepository`). No EF Core, no ASP.NET. |
+| `Ball.Api` | Composition root: controllers, DI wiring, config. `Persistence/` holds the EF Core + SQLite implementation (`BallDbContext`, repositories, migrations). There is no separate Infrastructure project yet; move `Persistence/` into one when the backend grows. |
+
+**Rules for all new backend code:**
+
+- **SOLID**, as in section 1: one responsibility per class, extend by adding classes, small interfaces, dependencies via constructor injection on abstractions.
+- **Every change is covered by tests.** `tests/Ball.Domain.Tests`, `tests/Ball.Application.Tests` (unit, with test doubles), `tests/Ball.Api.Tests` (HTTP through the real API on an in-memory SQLite database).
+- **Tests come from the goal, not from the code.** A test states what the feature must do (the requirement), never just what the current implementation happens to do. Never change a test only to make it pass; if a test is wrong, fix the requirement it states first.
+- **TDD is the default:** write a failing test for the requirement, see it fail, then write the code that makes it pass, then refactor.
+- `dotnet test backend/Ball.slnx` passes before any change is considered done.
+
+## 6. Workflow (git)
 
 - **All changes are made locally**, in the working tree only.
 - **Edit and test right here, in this folder** (C:\Ball). No working in a separate copy or clone (e.g. in the cloud) and copying files over afterwards. Builds and test runs happen on this machine too.
@@ -53,7 +71,8 @@ Every change to this project follows these rules. If a change can't, update this
 ```
 client/                    the game (Vite); deployed to GitHub Pages
   src/
-    main.ts                composition root: the only place that wires concrete classes
+    main.ts                entry: picks the built-in tracks and calls startGame
+    startGame.ts           composition root: the only place that wires concrete classes (also used by the editor's test drive)
     config/GameConfig.ts   all tuning values
     core/                  GameLoop, EventBus, Disposable (engine-agnostic)
     physics/               PhysicsWorld, RigidBodyLike, ReferenceFrame, WaveField, FloatingMotion, Buoyancy
@@ -63,11 +82,17 @@ client/                    the game (Vite); deployed to GitHub Pages
     gameplay/              GameSession, BallController, rules/ (incl. LapRaceRule: laps through gates)
     input/                 input interfaces, KeyboardInput, TiltInput (device tilt), TouchButtons, CombinedDirectionInput
     ui/                    Hud, MessageOverlay, LevelMenu, TapPrompt
-editor/                    track editor (Vite); src/main.ts is its composition root
-shared/src/levels/         track format (LevelDef) + built-in tracks; imported as `@shared/...` by client and editor
-backend/                   ASP.NET Core API (src/Ball.Api): EF Core + SQLite, Dockerfile, docker-compose.yml
+editor/                    track editor (Vite, port 5174); src/main.ts is its composition root
+  src/model/               TrackEditor (all edits, undo/redo), TrackDoc, TrackSession (save/publish via API)
+  src/view/                3D preview (the game's own Level), pick boxes, outlines, camera rig
+  src/tools/               PointerTools (select/drag/draw)    src/ui/  panels    src/api/  backend client
+  play.html + src/play.ts  test drive: runs the game's startGame() on the edited track
+shared/src/levels/         track format (LevelDef) + built-in tracks + footprint math; imported as `@shared/...` by client and editor
+backend/                   .NET: src/Ball.Api, src/Ball.Application, src/Ball.Domain, tests/ (xUnit); EF Core + SQLite, Dockerfile, docker-compose.yml
 ```
 
-- `shared/` is plain data and types: no DOM, no three.js, no physics. Client and editor may import it; it imports nothing from them.
-- Backend stores a track as JSON in the shared track format.
-- Backend: one class per file, dependencies via DI (constructor injection), endpoints grouped per feature in `Endpoints/`.
+- `shared/` is plain data, types and pure math: no DOM, no three.js, no physics. Client and editor may import it; it imports nothing from them.
+- The editor imports the game as `@game/...` (alias to `client/src`) to show and test-drive tracks with the game's own code; the client never imports the editor. `client/src/startGame.ts` is the game's composition root (main.ts only picks the tracks).
+- Track format changes stay backward compatible: new fields are optional with documented defaults, so stored tracks keep loading.
+- Backend stores a track as JSON in the shared track format: a working copy (`Definition`) plus the copy players get (`PublishedDefinition`, set on publish). `/api/tracks` = published only; `/api/admin/tracks` = editor (drafts, create/update/publish; no auth yet).
+- Backend: one class per file, dependencies via DI (constructor injection), HTTP API through `[ApiController]` controllers grouped by audience: `Controllers/Api/` for the public game API (e.g. `TracksController`), `Controllers/Admin/` for admin later; one controller per resource, no Minimal API endpoints; controllers stay thin and only call Application handlers.

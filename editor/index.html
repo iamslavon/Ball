@@ -6,8 +6,16 @@
   <title>Ball — Track editor</title>
 </head>
 <body>
-  <h1>Track editor</h1>
-  <div id="tracks"></div>
+  <div id="viewport"></div>
+  <div id="toolbar"></div>
+  <aside id="left">
+    <section id="track-panel"></section>
+    <section id="gate-list"></section>
+  </aside>
+  <aside id="inspector"></aside>
+  <div id="help">Left button — select/draw · drag orange handles — resize · left on empty space — turn camera · right — pan · wheel — zoom · R — rotate · Ctrl+D — duplicate · Del — delete · Ctrl+Z/Y — undo/redo</div>
+  <div id="dialog"></div>
+  <div id="play"></div>
   <script type="module" src="/src/main.ts"></script>
 </body>
 </html>

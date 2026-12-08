@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import * as CANNON from 'cannon-es';
 import type { Disposable } from '../core/Disposable';
 import type { HoleDef, PlatformDef } from '@shared/levels/LevelDef';
+import { yawOf } from '@shared/levels/footprint';
 import type { CollisionPart } from '../physics/PhysicsWorld';
 import { trimeshFromGeometry } from '../physics/trimeshFromGeometry';
 import type { LevelBuild } from './LevelRoot';
@@ -33,7 +34,7 @@ interface LocalHole {
 }
 
 /**
- * A rectangular plate with its top at y = 0, optionally with a hole cut out.
+ * A rectangular plate (top at its `y`, optionally rotated), optionally with a hole cut out.
  *
  * Visual: one extruded mesh (one draw call).
  * Collision: flat boxes everywhere; a triangle mesh only in a small square
@@ -52,25 +53,31 @@ export class Platform implements Disposable {
   ) {
     const t = cfg.plateThickness;
     const bounds: Rect = { x0: -def.w / 2, x1: def.w / 2, z0: -def.d / 2, z1: def.d / 2 };
+    const y = def.y ?? 0;
+    const yaw = yawOf(def.rotation);
     const local: LocalHole | null =
-      hole && Platform.contains(def, hole.x, hole.z) ? { x: hole.x - def.x, z: hole.z - def.z, radius: hole.radius } : null;
+      hole && Platform.canHold(def, hole.x, hole.z) ? { x: hole.x - def.x, z: hole.z - def.z, radius: hole.radius } : null;
 
     this.mesh = new THREE.Mesh(Platform.slabGeometry(bounds, t, local), [materials.plateTop, materials.plateSide]);
-    this.mesh.position.set(def.x, 0, def.z);
+    this.mesh.position.set(def.x, y, def.z);
+    this.mesh.rotation.y = yaw;
     this.mesh.receiveShadow = true;
     build.visuals.add(this.mesh);
 
-    const at = new CANNON.Vec3(def.x, 0, def.z);
+    const at = new CANNON.Vec3(def.x, y, def.z);
+    const orientation = new CANNON.Quaternion().setFromAxisAngle(new CANNON.Vec3(0, 1, 0), yaw);
     build.addCollision(
       Platform.collisionParts(bounds, t, local, cfg.rimMargin).map((p) => ({
         shape: p.shape,
-        offset: p.offset ? p.offset.vadd(at) : at,
+        offset: p.offset ? orientation.vmult(p.offset).vadd(at) : at,
+        orientation,
       })),
     );
   }
 
-  static contains(def: PlatformDef, x: number, z: number): boolean {
-    return Math.abs(x - def.x) < def.w / 2 && Math.abs(z - def.z) < def.d / 2;
+  /** Holes are cut only into flat, unrotated plates at y = 0. */
+  static canHold(def: PlatformDef, x: number, z: number): boolean {
+    return !def.rotation && !def.y && Math.abs(x - def.x) < def.w / 2 && Math.abs(z - def.z) < def.d / 2;
   }
 
   private static collisionParts(b: Rect, t: number, hole: LocalHole | null, margin: number): CollisionPart[] {

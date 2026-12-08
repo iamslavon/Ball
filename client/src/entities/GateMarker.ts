@@ -38,7 +38,7 @@ export class GateMarker implements FrameUpdatable, Disposable {
   /** Shows the marker at `gate` on `parent` (parent-local coordinates). */
   showAt(parent: THREE.Object3D, gate: GatePose): void {
     if (this.group.parent !== parent) parent.add(this.group);
-    this.group.position.set(gate.x, 0, gate.z);
+    this.group.position.set(gate.x, gate.y, gate.z);
     this.group.rotation.y = gate.yaw;
     const r = Math.min(gate.halfWidth, gate.height / 2) * this.cfg.fill;
     this.ring.position.y = gate.height / 2;
