@@ -1,6 +1,8 @@
 import { defineConfig } from 'vite';
 
-export default defineConfig({
+// GitHub Pages serves the site from /Ball/; dev server stays at /
+export default defineConfig(({ command }) => ({
+  base: command === 'build' ? '/Ball/' : '/',
   build: {
     target: 'es2022',
     // Libraries in their own chunks: they rarely change, so browsers keep them cached between game updates
@@ -11,4 +13,4 @@ export default defineConfig({
     },
     chunkSizeWarningLimit: 700, // three.js core is ~500 kB minified; expected
   },
-});
+}));
