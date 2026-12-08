@@ -1,0 +1,8 @@
+html, body { margin: 0; height: 100%; overflow: hidden; background: #1d2230; font-family: system-ui, sans-serif; }
+#app canvas { display: block; }
+#hud { position: fixed; top: 12px; left: 14px; color: #e8ecf4; font-size: 14px; line-height: 1.5; pointer-events: none; text-shadow: 0 1px 2px #0008; }
+#hud .hint { opacity: .7; }
+#overlay { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; flex-direction: column;
+           color: #fff; font-size: 34px; font-weight: 700; text-shadow: 0 2px 8px #000a; pointer-events: none; text-align: center; }
+#overlay.visible { display: flex; }
+#overlay small { font-size: 16px; font-weight: 400; opacity: .85; margin-top: 8px; }

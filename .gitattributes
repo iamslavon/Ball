@@ -1,0 +1,7 @@
+# Normalize line endings: LF in the repo and in the working tree (TS/Vite projects)
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.wav binary
+*.mp3 binary
+*.ogg binary
