@@ -1,8 +1,9 @@
+using Ball.Domain.Tracks;
 using Microsoft.EntityFrameworkCore;
 
-namespace Ball.Api.Data;
+namespace Ball.Api.Persistence;
 
-public class BallDbContext(DbContextOptions<BallDbContext> options) : DbContext(options)
+public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : DbContext(options)
 {
     public DbSet<Track> Tracks => Set<Track>();
 
@@ -10,8 +11,9 @@ public class BallDbContext(DbContextOptions<BallDbContext> options) : DbContext(
     {
         modelBuilder.Entity<Track>(track =>
         {
-            track.Property(t => t.Name).HasMaxLength(100);
+            track.Property(t => t.Name).HasMaxLength(Track.MaxNameLength);
             track.HasIndex(t => t.Name).IsUnique();
+            track.Ignore(t => t.IsPublished);
         });
     }
 }

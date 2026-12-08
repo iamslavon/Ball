@@ -1,5 +1,7 @@
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
+COPY src/Ball.Domain/Ball.Domain.csproj src/Ball.Domain/
+COPY src/Ball.Application/Ball.Application.csproj src/Ball.Application/
 COPY src/Ball.Api/Ball.Api.csproj src/Ball.Api/
 RUN dotnet restore src/Ball.Api/Ball.Api.csproj
 COPY src/ src/

@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
-namespace Ball.Api.Migrations
+namespace Ball.Api.Persistence.Migrations
 {
     /// <inheritdoc />
     public partial class InitialCreate : Migration
