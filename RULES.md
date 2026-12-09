@@ -75,7 +75,7 @@ client/                    the game (Vite); deployed to GitHub Pages
     startGame.ts           composition root: the only place that wires concrete classes (also used by the editor's test drive)
     startAccount.ts        composition root for the player account (Google sign-in) and best times; main.ts calls it only with a backend and VITE_GOOGLE_CLIENT_ID
     online/                PublishedTracksApi, OnlineTracks (published tracks from the backend)
-    results/               BestTimesApi, BestTimeTracker (loads the best time per track, reports finished races)
+    results/               LeaderboardApi, BestTimeTracker (loads the player's best time per track, reports finished races)
     account/               AccountApi (backend), SessionStore (localStorage), GoogleSignIn (Google button), Account (signed-in state)
     config/GameConfig.ts   all tuning values
     core/                  GameLoop, EventBus, Disposable (engine-agnostic)
@@ -100,5 +100,5 @@ backend/                   .NET: src/Ball.Api, src/Ball.Application, src/Ball.Do
 - Track format changes stay backward compatible: new fields are optional with documented defaults, so stored tracks keep loading.
 - Backend stores a track as JSON in the shared track format: a working copy (`Definition`) plus the copy players get (`PublishedDefinition`, set on publish). `/api/tracks` = published only; `/api/admin/tracks` = editor (drafts, create/update/publish; no auth yet).
 - Accounts: players sign in with Google only. The client gets a Google ID token (Google Identity Services); `POST /api/auth/google` checks it (`IGoogleTokenValidator`), finds or creates the `User` (by Google `sub`) and returns the app's own JWT (`IAccessTokenIssuer`), sent as `Authorization: Bearer`. `/api/me` needs it. Playing never needs an account.
-- Best times: one `BestTime` per user and published track, total race time in ms; only a faster finish replaces it. `GET`/`POST /api/me/best-times/{trackId}`. Times are trusted as sent (no anti-cheat yet).
-- Backend: one class per file, dependencies via DI (constructor injection), HTTP API through `[ApiController]` controllers grouped by audience: `Controllers/Api/` for the public game API (e.g. `TracksController`), `Controllers/Admin/` for admin later; one controller per resource, no Minimal API endpoints; controllers stay thin and only call Application handlers.
+- Leaderboards: one `TrackTime` per user and published track (table `Leaderboard`), holding the user's best total race time in ms; only a faster finish updates it. `GET`/`POST /api/leaderboards/{trackId}/me` (`LeaderboardController`). Times are trusted as sent (no anti-cheat yet).
+- Backend: one class per file, dependencies via DI (constructor injection), HTTP API through `[ApiController]` controllers grouped by audience: `Controllers/Api/` for the public game API (e.g. `TracksController`), `Controllers/Admin/` for admin later; one controller per resource, no Minimal API endpoints; controllers stay thin and only call Application handlers. Request/response DTOs live in a `Models/` folder next to their controllers (`Controllers/Api/Models`, `Controllers/Admin/Models`).

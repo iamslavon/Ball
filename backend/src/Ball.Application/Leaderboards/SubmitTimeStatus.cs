@@ -1,4 +1,4 @@
-namespace Ball.Application.Results;
+namespace Ball.Application.Leaderboards;
 
 public enum SubmitTimeStatus
 {

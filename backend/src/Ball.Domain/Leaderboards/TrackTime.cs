@@ -1,9 +1,10 @@
-namespace Ball.Domain.Results;
+namespace Ball.Domain.Leaderboards;
 
 /// <summary>
-/// A player's best race time on a track (all laps, in milliseconds). Only the best is kept: a slower or equal finish changes nothing.
+/// A player's best race time on a track (all laps, in milliseconds). One per player and track; together they make up the track's leaderboard.
+/// Only a faster finish updates it; a slower or equal one changes nothing.
 /// </summary>
-public class BestTime
+public class TrackTime
 {
     public int Id { get; private set; }
     public int UserId { get; private set; }
@@ -12,7 +13,7 @@ public class BestTime
     /// <summary>When the current best was set.</summary>
     public DateTimeOffset AchievedAt { get; private set; }
 
-    private BestTime(int userId, int trackId, int timeMs, DateTimeOffset achievedAt)
+    private TrackTime(int userId, int trackId, int timeMs, DateTimeOffset achievedAt)
     {
         UserId = userId;
         TrackId = trackId;
@@ -20,21 +21,25 @@ public class BestTime
         AchievedAt = achievedAt;
     }
 
-    public static BestTime Record(int userId, int trackId, int timeMs, DateTimeOffset now)
+    public static TrackTime Record(int userId, int trackId, int timeMs, DateTimeOffset now)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(userId);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(trackId);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(timeMs);
-        return new BestTime(userId, trackId, timeMs, now);
+        return new TrackTime(userId, trackId, timeMs, now);
     }
 
     /// <returns>True if <paramref name="timeMs"/> beat the best time and replaced it.</returns>
     public bool Improve(int timeMs, DateTimeOffset now)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(timeMs);
-        if (timeMs >= TimeMs) return false;
+
+        if (timeMs >= TimeMs) 
+            return false;
+        
         TimeMs = timeMs;
         AchievedAt = now;
+        
         return true;
     }
 }

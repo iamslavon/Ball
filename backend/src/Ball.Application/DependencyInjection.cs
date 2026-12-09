@@ -1,5 +1,5 @@
 using Ball.Application.Auth;
-using Ball.Application.Results;
+using Ball.Application.Leaderboards;
 using Ball.Application.Tracks;
 using Ball.Application.Tracks.Admin;
 using Ball.Application.Users;
@@ -24,7 +24,7 @@ public static class DependencyInjection
         services.AddScoped<GetProfileHandler>();
         services.AddScoped<ChangeNicknameHandler>();
         services.AddScoped<SubmitTimeHandler>();
-        services.AddScoped<GetBestTimeHandler>();
+        services.AddScoped<GetTrackTimeHandler>();
         services.TryAddSingleton(TimeProvider.System);
         return services;
     }

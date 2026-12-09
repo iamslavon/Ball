@@ -1,16 +1,16 @@
-using Ball.Application.Results;
+using Ball.Application.Leaderboards;
 using Ball.Application.Tests.Tracks;
-using Ball.Domain.Results;
+using Ball.Domain.Leaderboards;
 using Ball.Domain.Tracks;
 
-namespace Ball.Application.Tests.Results;
+namespace Ball.Application.Tests.Leaderboards;
 
 public class SubmitTimeHandlerTests
 {
     private static readonly DateTimeOffset Now = new(2026, 12, 9, 12, 0, 0, TimeSpan.Zero);
     private const int UserId = 7;
     private readonly InMemoryTrackRepository _tracks = new();
-    private readonly InMemoryBestTimeStore _times = new();
+    private readonly InMemoryLeaderboardStore _times = new();
     private readonly int _trackId;
 
     public SubmitTimeHandlerTests()
@@ -29,7 +29,7 @@ public class SubmitTimeHandlerTests
 
         Assert.Equal(SubmitTimeStatus.Ok, result.Status);
         Assert.True(result.Improved);
-        Assert.Equal(new BestTimeView(_trackId, 61_234, Now), result.Best);
+        Assert.Equal(new TrackTimeView(_trackId, 61_234, Now), result.TrackTime);
         var stored = Assert.Single(_times.Saved);
         Assert.Equal((UserId, _trackId, 61_234), (stored.UserId, stored.TrackId, stored.TimeMs));
     }
@@ -37,12 +37,12 @@ public class SubmitTimeHandlerTests
     [Fact]
     public async Task A_faster_finish_replaces_the_best_time()
     {
-        _times.Seed(BestTime.Record(UserId, _trackId, 61_234, Now));
+        _times.Seed(TrackTime.Record(UserId, _trackId, 61_234, Now));
 
         var result = await Handler(Now.AddHours(1)).HandleAsync(UserId, _trackId, 59_000, CancellationToken.None);
 
         Assert.True(result.Improved);
-        Assert.Equal(new BestTimeView(_trackId, 59_000, Now.AddHours(1)), result.Best);
+        Assert.Equal(new TrackTimeView(_trackId, 59_000, Now.AddHours(1)), result.TrackTime);
         Assert.Equal(59_000, Assert.Single(_times.Saved).TimeMs);
         Assert.Equal(1, _times.SaveCount);
     }
@@ -50,20 +50,20 @@ public class SubmitTimeHandlerTests
     [Fact]
     public async Task A_slower_finish_keeps_the_best_time_and_says_so()
     {
-        _times.Seed(BestTime.Record(UserId, _trackId, 61_234, Now));
+        _times.Seed(TrackTime.Record(UserId, _trackId, 61_234, Now));
 
         var result = await Handler(Now.AddHours(1)).HandleAsync(UserId, _trackId, 70_000, CancellationToken.None);
 
         Assert.Equal(SubmitTimeStatus.Ok, result.Status);
         Assert.False(result.Improved);
-        Assert.Equal(new BestTimeView(_trackId, 61_234, Now), result.Best);
+        Assert.Equal(new TrackTimeView(_trackId, 61_234, Now), result.TrackTime);
         Assert.Equal(0, _times.SaveCount);
     }
 
     [Fact]
     public async Task Each_player_has_their_own_best_time()
     {
-        _times.Seed(BestTime.Record(99, _trackId, 50_000, Now));
+        _times.Seed(TrackTime.Record(99, _trackId, 50_000, Now));
 
         var result = await Handler(Now).HandleAsync(UserId, _trackId, 61_234, CancellationToken.None);
 

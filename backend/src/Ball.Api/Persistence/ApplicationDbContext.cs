@@ -1,4 +1,4 @@
-using Ball.Domain.Results;
+using Ball.Domain.Leaderboards;
 using Ball.Domain.Tracks;
 using Ball.Domain.Users;
 using Microsoft.EntityFrameworkCore;
@@ -9,27 +9,30 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
 {
     public DbSet<Track> Tracks => Set<Track>();
     public DbSet<User> Users => Set<User>();
-    public DbSet<BestTime> BestTimes => Set<BestTime>();
+    public DbSet<TrackTime> Leaderboard => Set<TrackTime>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<Track>(track =>
         {
+            track.ToTable("Tracks");
             track.Property(t => t.Name).HasMaxLength(Track.MaxNameLength);
             track.HasIndex(t => t.Name).IsUnique();
             track.Ignore(t => t.IsPublished);
         });
         modelBuilder.Entity<User>(user =>
         {
+            user.ToTable("Users");
             user.HasIndex(u => u.GoogleSubject).IsUnique();
             user.Property(u => u.Nickname).HasMaxLength(User.MaxNicknameLength);
         });
-        modelBuilder.Entity<BestTime>(best =>
+        modelBuilder.Entity<TrackTime>(trackTime =>
         {
-            best.HasIndex(b => new { b.UserId, b.TrackId }).IsUnique(); // one best time per player and track
-            best.HasIndex(b => new { b.TrackId, b.TimeMs }); // leaderboard: fastest first
-            best.HasOne<User>().WithMany().HasForeignKey(b => b.UserId).OnDelete(DeleteBehavior.Cascade);
-            best.HasOne<Track>().WithMany().HasForeignKey(b => b.TrackId).OnDelete(DeleteBehavior.Cascade);
+            trackTime.ToTable("Leaderboard");
+            trackTime.HasIndex(e => new { e.UserId, e.TrackId }).IsUnique(); // one best time per player and track
+            trackTime.HasIndex(e => new { e.TrackId, e.TimeMs }); // leaderboard: fastest first
+            trackTime.HasOne<User>().WithMany().HasForeignKey(e => e.UserId).OnDelete(DeleteBehavior.Cascade);
+            trackTime.HasOne<Track>().WithMany().HasForeignKey(e => e.TrackId).OnDelete(DeleteBehavior.Cascade);
         });
     }
 }

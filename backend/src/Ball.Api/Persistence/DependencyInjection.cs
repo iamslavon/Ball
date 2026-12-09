@@ -1,4 +1,4 @@
-using Ball.Application.Results;
+using Ball.Application.Leaderboards;
 using Ball.Application.Tracks;
 using Ball.Application.Tracks.Admin;
 using Ball.Application.Users;
@@ -17,7 +17,8 @@ public static class DependencyInjection
         services.AddScoped<ITrackRepository>(provider => provider.GetRequiredService<TrackRepository>());
         services.AddScoped<ITrackStore>(provider => provider.GetRequiredService<TrackRepository>());
         services.AddScoped<IUserStore, UserRepository>();
-        services.AddScoped<IBestTimeStore, BestTimeRepository>();
+        services.AddScoped<ILeaderboardStore, LeaderboardRepository>();
+        
         return services;
     }
 }

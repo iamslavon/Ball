@@ -1,4 +1,5 @@
 using Ball.Api.Auth;
+using Ball.Api.Controllers.Api.Models;
 using Ball.Application.Users;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;

@@ -6,13 +6,13 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace Ball.Api.Persistence.Migrations
 {
     /// <inheritdoc />
-    public partial class AddBestTimes : Migration
+    public partial class AddLeaderboard : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.CreateTable(
-                name: "BestTimes",
+                name: "Leaderboard",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "INTEGER", nullable: false)
@@ -24,15 +24,15 @@ namespace Ball.Api.Persistence.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_BestTimes", x => x.Id);
+                    table.PrimaryKey("PK_Leaderboard", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_BestTimes_Tracks_TrackId",
+                        name: "FK_Leaderboard_Tracks_TrackId",
                         column: x => x.TrackId,
                         principalTable: "Tracks",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "FK_BestTimes_Users_UserId",
+                        name: "FK_Leaderboard_Users_UserId",
                         column: x => x.UserId,
                         principalTable: "Users",
                         principalColumn: "Id",
@@ -40,13 +40,13 @@ namespace Ball.Api.Persistence.Migrations
                 });
 
             migrationBuilder.CreateIndex(
-                name: "IX_BestTimes_TrackId_TimeMs",
-                table: "BestTimes",
+                name: "IX_Leaderboard_TrackId_TimeMs",
+                table: "Leaderboard",
                 columns: new[] { "TrackId", "TimeMs" });
 
             migrationBuilder.CreateIndex(
-                name: "IX_BestTimes_UserId_TrackId",
-                table: "BestTimes",
+                name: "IX_Leaderboard_UserId_TrackId",
+                table: "Leaderboard",
                 columns: new[] { "UserId", "TrackId" },
                 unique: true);
         }
@@ -55,7 +55,7 @@ namespace Ball.Api.Persistence.Migrations
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(
-                name: "BestTimes");
+                name: "Leaderboard");
         }
     }
 }

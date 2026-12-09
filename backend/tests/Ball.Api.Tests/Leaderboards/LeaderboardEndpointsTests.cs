@@ -5,15 +5,15 @@ using System.Text.Json;
 using Ball.Application.Auth;
 using Ball.Domain.Tracks;
 
-namespace Ball.Api.Tests.Results;
+namespace Ball.Api.Tests.Leaderboards;
 
-public class BestTimeEndpointsTests : IDisposable
+public class LeaderboardEndpointsTests : IDisposable
 {
     private static readonly DateTimeOffset Now = new(2026, 12, 9, 12, 0, 0, TimeSpan.Zero);
     private readonly BallApiFactory _factory = new();
     private readonly HttpClient _client;
 
-    public BestTimeEndpointsTests()
+    public LeaderboardEndpointsTests()
     {
         _factory.Google.Accept("ann", new GoogleIdentity("google-ann", "Ann", null));
         _factory.Google.Accept("bob", new GoogleIdentity("google-bob", "Bob", null));
@@ -44,7 +44,7 @@ public class BestTimeEndpointsTests : IDisposable
     }
 
     private Task<HttpResponseMessage> SubmitAsync(string? token, int trackId, int timeMs) =>
-        SendAsync(HttpMethod.Post, $"/api/me/best-times/{trackId}", token, new { timeMs });
+        SendAsync(HttpMethod.Post, $"/api/leaderboards/{trackId}/me", token, new { timeMs });
 
     private static async Task<JsonElement> JsonAsync(HttpResponseMessage response) =>
         JsonDocument.Parse(await response.Content.ReadAsStringAsync()).RootElement;
@@ -60,8 +60,8 @@ public class BestTimeEndpointsTests : IDisposable
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var json = await JsonAsync(response);
         Assert.True(json.GetProperty("improved").GetBoolean());
-        Assert.Equal(61_234, json.GetProperty("best").GetProperty("timeMs").GetInt32());
-        var best = await JsonAsync(await SendAsync(HttpMethod.Get, $"/api/me/best-times/{trackId}", token));
+        Assert.Equal(61_234, json.GetProperty("trackTime").GetProperty("timeMs").GetInt32());
+        var best = await JsonAsync(await SendAsync(HttpMethod.Get, $"/api/leaderboards/{trackId}/me", token));
         Assert.Equal(trackId, best.GetProperty("trackId").GetInt32());
         Assert.Equal(61_234, best.GetProperty("timeMs").GetInt32());
     }
@@ -78,10 +78,10 @@ public class BestTimeEndpointsTests : IDisposable
         var slowerAgain = await JsonAsync(await SubmitAsync(token, trackId, 60_000));
 
         Assert.False(slower.GetProperty("improved").GetBoolean());
-        Assert.Equal(61_234, slower.GetProperty("best").GetProperty("timeMs").GetInt32());
+        Assert.Equal(61_234, slower.GetProperty("trackTime").GetProperty("timeMs").GetInt32());
         Assert.True(faster.GetProperty("improved").GetBoolean());
         Assert.False(slowerAgain.GetProperty("improved").GetBoolean());
-        var best = await JsonAsync(await SendAsync(HttpMethod.Get, $"/api/me/best-times/{trackId}", token));
+        var best = await JsonAsync(await SendAsync(HttpMethod.Get, $"/api/leaderboards/{trackId}/me", token));
         Assert.Equal(59_000, best.GetProperty("timeMs").GetInt32());
     }
 
@@ -97,9 +97,9 @@ public class BestTimeEndpointsTests : IDisposable
         await SubmitAsync(bob, oval, 60_000);
         await SubmitAsync(ann, ring, 70_000);
 
-        Assert.Equal(60_000, (await JsonAsync(await SendAsync(HttpMethod.Get, $"/api/me/best-times/{oval}", bob))).GetProperty("timeMs").GetInt32());
-        Assert.Equal(70_000, (await JsonAsync(await SendAsync(HttpMethod.Get, $"/api/me/best-times/{ring}", ann))).GetProperty("timeMs").GetInt32());
-        Assert.Equal(HttpStatusCode.NotFound, (await SendAsync(HttpMethod.Get, $"/api/me/best-times/{ring}", bob)).StatusCode);
+        Assert.Equal(60_000, (await JsonAsync(await SendAsync(HttpMethod.Get, $"/api/leaderboards/{oval}/me", bob))).GetProperty("timeMs").GetInt32());
+        Assert.Equal(70_000, (await JsonAsync(await SendAsync(HttpMethod.Get, $"/api/leaderboards/{ring}/me", ann))).GetProperty("timeMs").GetInt32());
+        Assert.Equal(HttpStatusCode.NotFound, (await SendAsync(HttpMethod.Get, $"/api/leaderboards/{ring}/me", bob)).StatusCode);
     }
 
     [Fact]
@@ -108,7 +108,7 @@ public class BestTimeEndpointsTests : IDisposable
         var trackId = await PublishedTrackAsync();
         var token = await SignInAsync("ann");
 
-        var response = await SendAsync(HttpMethod.Get, $"/api/me/best-times/{trackId}", token);
+        var response = await SendAsync(HttpMethod.Get, $"/api/leaderboards/{trackId}/me", token);
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
@@ -119,7 +119,7 @@ public class BestTimeEndpointsTests : IDisposable
         var trackId = await PublishedTrackAsync();
 
         Assert.Equal(HttpStatusCode.Unauthorized, (await SubmitAsync(null, trackId, 61_234)).StatusCode);
-        Assert.Equal(HttpStatusCode.Unauthorized, (await SendAsync(HttpMethod.Get, $"/api/me/best-times/{trackId}", null)).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await SendAsync(HttpMethod.Get, $"/api/leaderboards/{trackId}/me", null)).StatusCode);
     }
 
     [Fact]

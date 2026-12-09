@@ -17,7 +17,7 @@ namespace Ball.Api.Persistence.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "10.0.15");
 
-            modelBuilder.Entity("Ball.Domain.Results.BestTime", b =>
+            modelBuilder.Entity("Ball.Domain.Leaderboards.TrackTime", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -42,7 +42,7 @@ namespace Ball.Api.Persistence.Migrations
                     b.HasIndex("UserId", "TrackId")
                         .IsUnique();
 
-                    b.ToTable("BestTimes");
+                    b.ToTable("Leaderboard", (string)null);
                 });
 
             modelBuilder.Entity("Ball.Domain.Tracks.Track", b =>
@@ -77,7 +77,7 @@ namespace Ball.Api.Persistence.Migrations
                     b.HasIndex("Name")
                         .IsUnique();
 
-                    b.ToTable("Tracks");
+                    b.ToTable("Tracks", (string)null);
                 });
 
             modelBuilder.Entity("Ball.Domain.Users.User", b =>
@@ -113,10 +113,10 @@ namespace Ball.Api.Persistence.Migrations
                     b.HasIndex("GoogleSubject")
                         .IsUnique();
 
-                    b.ToTable("Users");
+                    b.ToTable("Users", (string)null);
                 });
 
-            modelBuilder.Entity("Ball.Domain.Results.BestTime", b =>
+            modelBuilder.Entity("Ball.Domain.Leaderboards.TrackTime", b =>
                 {
                     b.HasOne("Ball.Domain.Tracks.Track", null)
                         .WithMany()

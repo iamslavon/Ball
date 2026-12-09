@@ -8,7 +8,7 @@ import { AccountApi } from './account/AccountApi';
 import { GoogleSignIn } from './account/GoogleSignIn';
 import { SessionStore } from './account/SessionStore';
 import { GameConfig as cfg } from './config/GameConfig';
-import { BestTimesApi } from './results/BestTimesApi';
+import { LeaderboardApi } from './results/LeaderboardApi';
 import { BestTimeTracker } from './results/BestTimeTracker';
 import type { GameHandle } from './startGame';
 import { AccountPanel } from './ui/AccountPanel';
@@ -35,7 +35,7 @@ export function startAccount(settings: AccountSettings): Account {
   new AccountPanel(el('account'), account, (parent) => google.renderButton(parent), cfg.account.nickname);
 
   const label = new BestTimeLabel(el('best-time'));
-  const bestTimes = new BestTimeTracker(new BestTimesApi(settings.apiUrl), account, settings.trackIdAt, settings.game);
+  const bestTimes = new BestTimeTracker(new LeaderboardApi(settings.apiUrl), account, settings.trackIdAt, settings.game);
   bestTimes.events.on('changed', (state) => label.show(state));
 
   void account.refresh();

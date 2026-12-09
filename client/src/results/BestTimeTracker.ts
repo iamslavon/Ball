@@ -1,7 +1,7 @@
 import type { Account } from '../account/Account';
 import { EventBus } from '../core/EventBus';
 import type { GameEvents } from '../gameplay/GameSession';
-import type { BestTimesApi } from './BestTimesApi';
+import type { LeaderboardApi } from './LeaderboardApi';
 
 /** What to show for the current track. */
 export type BestTimeState =
@@ -14,7 +14,7 @@ export type SignedInPlayer = Pick<Account, 'accessToken' | 'events'>;
 
 /**
  * The signed-in player's best time on the track being played: loads it when a track starts and
- * reports each finished race to the backend, which keeps only the best.
+ * reports each finished race to the leaderboard, which keeps only the player's best.
  */
 export class BestTimeTracker {
   readonly events = new EventBus<{ changed: BestTimeState }>();
@@ -22,7 +22,7 @@ export class BestTimeTracker {
   private request = 0; // answers for an earlier track or player are dropped
 
   constructor(
-    private readonly api: BestTimesApi,
+    private readonly api: LeaderboardApi,
     private readonly player: SignedInPlayer,
     /** Backend track id of the level at an index. */
     private readonly trackIdAt: (levelIndex: number) => number,
@@ -44,8 +44,8 @@ export class BestTimeTracker {
     const token = this.player.accessToken;
     if (!token) return this.show(request, { kind: 'hidden' });
     try {
-      const best = await this.api.get(token, trackId);
-      this.show(request, best ? { kind: 'best', timeMs: best.timeMs, isNew: false } : { kind: 'none' });
+      const trackTime = await this.api.myTime(token, trackId);
+      this.show(request, trackTime ? { kind: 'best', timeMs: trackTime.timeMs, isNew: false } : { kind: 'none' });
     } catch (e) {
       console.warn('Could not load the best time', e);
       this.show(request, { kind: 'hidden' });
@@ -59,7 +59,7 @@ export class BestTimeTracker {
     const request = ++this.request;
     try {
       const result = await this.api.submit(token, trackId, Math.round(seconds * 1000));
-      this.show(request, { kind: 'best', timeMs: result.best.timeMs, isNew: result.improved });
+      this.show(request, { kind: 'best', timeMs: result.trackTime.timeMs, isNew: result.improved });
     } catch (e) {
       console.warn('Could not save the race time', e);
     }
