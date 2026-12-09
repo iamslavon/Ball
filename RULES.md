@@ -7,15 +7,15 @@ Every change to this project follows these rules. If a change can't, update this
 | Principle | What it means here |
 |---|---|
 | **S** — Single responsibility | One class = one job. `Ball` owns body + mesh. `BallController` turns input into force. `GameSession` runs level flow. `Hud` only displays. |
-| **O** — Open/closed | Extend by **adding** a class, not editing existing ones. New win/lose condition → new `LevelRule`. New input device → new `DirectionInput`. New level → data in `shared/src/levels/levels.ts`. |
+| **O** — Open/closed | Extend by **adding** a class, not editing existing ones. New win/lose condition → new `LevelRule`. New input device → new `DirectionInput`. New track → built in the editor and published on the backend. |
 | **L** — Liskov | Any implementation of an interface is a drop-in replacement (e.g. `GamepadInput` for `KeyboardInput`). No `instanceof` checks on abstractions. |
 | **I** — Interface segregation | Small interfaces: `FixedUpdatable`, `FrameUpdatable`, `Disposable`, `DirectionInput`, `ActionInput`, `LevelRule`, `RigidBodyLike`. Depend only on what you use. |
-| **D** — Dependency inversion | Classes get dependencies via the constructor and depend on interfaces. **Only the composition root (`startGame.ts` in the client, `main.ts` in the editor) creates concrete objects and wires them.** No singletons, no global state, no importing the config inside components. |
+| **D** — Dependency inversion | Classes get dependencies via the constructor and depend on interfaces. **Only the composition roots (`startGame.ts` and `startAccount.ts` in the client, `main.ts` in the editor) create concrete objects and wire them.** No singletons, no global state, no importing the config inside components. |
 
 ## 2. Reusable components
 
 - A component knows nothing about the specific game or level. Config and data come in, behaviour comes out.
-- Tuning values live only in `client/src/config/GameConfig.ts`; level layouts only in `shared/src/levels/`. No magic numbers in components.
+- Tuning values live only in `client/src/config/GameConfig.ts`; track layouts only on the backend (made in the editor). No magic numbers in components.
 - Gameplay code never touches the DOM. UI code never touches physics.
 - Layers depend downward only: `ui`/`gameplay`/`audio` → `entities` → `physics`/`render` → `core`. `core` depends on nothing.
 - Sounds depend on small source interfaces (e.g. `RollingSource`), never on `Ball` or physics directly.
@@ -36,8 +36,8 @@ Every change to this project follows these rules. If a change can't, update this
 ## 4. Conventions
 
 - TypeScript `strict`. One exported class per file; the file is named after the class.
-- Folder per layer: `core`, `physics`, `render`, `audio`, `entities`, `gameplay`, `input`, `ui`, `config`, `levels`.
-- Dependencies via npm (bundled and tree-shaken by Vite), no CDNs.
+- Folder per layer: `core`, `physics`, `render`, `audio`, `entities`, `gameplay`, `input`, `ui`, `config`, `levels`, `account`, `online`, `results`.
+- Dependencies via npm (bundled and tree-shaken by Vite), no CDNs. One exception: Google Identity Services (`account/GoogleSignIn`) must be loaded from accounts.google.com; Google ships it only that way, and it is loaded only when sign-in is configured.
 
 ## 5. Backend (.NET)
 
@@ -71,8 +71,12 @@ Every change to this project follows these rules. If a change can't, update this
 ```
 client/                    the game (Vite); deployed to GitHub Pages
   src/
-    main.ts                entry: picks the built-in tracks and calls startGame
+    main.ts                entry: loads the published tracks from the backend (no built-in tracks), calls startGame and startAccount
     startGame.ts           composition root: the only place that wires concrete classes (also used by the editor's test drive)
+    startAccount.ts        composition root for the player account (Google sign-in) and best times; main.ts calls it only with a backend and VITE_GOOGLE_CLIENT_ID
+    online/                PublishedTracksApi, OnlineTracks (published tracks from the backend)
+    results/               BestTimesApi, BestTimeTracker (loads the best time per track, reports finished races)
+    account/               AccountApi (backend), SessionStore (localStorage), GoogleSignIn (Google button), Account (signed-in state)
     config/GameConfig.ts   all tuning values
     core/                  GameLoop, EventBus, Disposable (engine-agnostic)
     physics/               PhysicsWorld, RigidBodyLike, ReferenceFrame, WaveField, FloatingMotion, Buoyancy
@@ -81,13 +85,13 @@ client/                    the game (Vite); deployed to GitHub Pages
     entities/              Ball, Level + LevelRoot (one rigid whole), Platform, Hole, Gate, GateMarker, WaterSurface, PulseEffect, SplashEffect
     gameplay/              GameSession, BallController, rules/ (incl. LapRaceRule: laps through gates)
     input/                 input interfaces, KeyboardInput, TiltInput (device tilt), TouchButtons, CombinedDirectionInput
-    ui/                    Hud, MessageOverlay, LevelMenu, TapPrompt
+    ui/                    Hud, MessageOverlay, LevelMenu, TapPrompt, AccountPanel, BestTimeLabel
 editor/                    track editor (Vite, port 5174); src/main.ts is its composition root
   src/model/               TrackEditor (all edits, undo/redo), TrackDoc, TrackSession (save/publish via API)
   src/view/                3D preview (the game's own Level), pick boxes, outlines, camera rig
   src/tools/               PointerTools (select/drag/draw)    src/ui/  panels    src/api/  backend client
   play.html + src/play.ts  test drive: runs the game's startGame() on the edited track
-shared/src/levels/         track format (LevelDef) + built-in tracks + footprint math; imported as `@shared/...` by client and editor
+shared/src/levels/         track format (LevelDef) + footprint math; imported as `@shared/...` by client and editor
 backend/                   .NET: src/Ball.Api, src/Ball.Application, src/Ball.Domain, tests/ (xUnit); EF Core + SQLite, Dockerfile, docker-compose.yml
 ```
 
@@ -95,4 +99,6 @@ backend/                   .NET: src/Ball.Api, src/Ball.Application, src/Ball.Do
 - The editor imports the game as `@game/...` (alias to `client/src`) to show and test-drive tracks with the game's own code; the client never imports the editor. `client/src/startGame.ts` is the game's composition root (main.ts only picks the tracks).
 - Track format changes stay backward compatible: new fields are optional with documented defaults, so stored tracks keep loading.
 - Backend stores a track as JSON in the shared track format: a working copy (`Definition`) plus the copy players get (`PublishedDefinition`, set on publish). `/api/tracks` = published only; `/api/admin/tracks` = editor (drafts, create/update/publish; no auth yet).
+- Accounts: players sign in with Google only. The client gets a Google ID token (Google Identity Services); `POST /api/auth/google` checks it (`IGoogleTokenValidator`), finds or creates the `User` (by Google `sub`) and returns the app's own JWT (`IAccessTokenIssuer`), sent as `Authorization: Bearer`. `/api/me` needs it. Playing never needs an account.
+- Best times: one `BestTime` per user and published track, total race time in ms; only a faster finish replaces it. `GET`/`POST /api/me/best-times/{trackId}`. Times are trusted as sent (no anti-cheat yet).
 - Backend: one class per file, dependencies via DI (constructor injection), HTTP API through `[ApiController]` controllers grouped by audience: `Controllers/Api/` for the public game API (e.g. `TracksController`), `Controllers/Admin/` for admin later; one controller per resource, no Minimal API endpoints; controllers stay thin and only call Application handlers.

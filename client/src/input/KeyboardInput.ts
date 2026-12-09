@@ -51,6 +51,7 @@ export class KeyboardInput implements DirectionInput, ActionInput, Disposable {
   }
 
   private readonly onKeyDown = (e: KeyboardEvent): void => {
+    if (isTyping(e)) return; // keys typed into a text field (e.g. the nickname) are not game input
     if (this.movementKeys.has(e.code)) {
       e.preventDefault();
       this.pressed.add(e.code);
@@ -83,4 +84,9 @@ export class KeyboardInput implements DirectionInput, ActionInput, Disposable {
     this.dir.x = x / len;
     this.dir.z = z / len;
   }
+}
+
+function isTyping(e: KeyboardEvent): boolean {
+  const t = e.target;
+  return t instanceof HTMLInputElement || t instanceof HTMLTextAreaElement || (t instanceof HTMLElement && t.isContentEditable);
 }

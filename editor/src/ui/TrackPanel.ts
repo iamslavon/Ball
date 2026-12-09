@@ -42,7 +42,7 @@ export class TrackPanel {
         'div',
         { class: 'buttons' },
         button('New', 'Start from open water', actions.onNew),
-        button('Open', 'Open a saved or built-in track', actions.onOpen),
+        button('Open', 'Open a track saved on the server', actions.onOpen),
         button('Save', 'Ctrl+S', actions.onSave, 'primary'),
         button('Publish', 'Save and make this version the one players get', actions.onPublish),
         button('Export', 'Download as a JSON file', actions.onExport, 'secondary'),

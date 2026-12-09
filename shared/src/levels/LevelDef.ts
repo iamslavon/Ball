@@ -4,6 +4,9 @@
  * Coordinates are level-local metres: x to the right, z toward the camera, y up; the water plate top is y = 0.
  * Rotations are degrees clockwise seen from above (like a compass on the screen); 0 = unrotated.
  * Optional fields default as documented, so older tracks keep loading unchanged.
+ *
+ * Authoring tips: platforms must not overlap (coplanar tops flicker); touching edges is fine. Keep a track within about ±40 m
+ * (the water is 120 m wide). Put `start` just before gates[0], so the first pass through it starts lap 1.
  */
 
 /** Rectangular plate. x, z = center; w, d = size before rotation. */

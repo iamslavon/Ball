@@ -11,3 +11,7 @@ obj/
 
 # IDE settings (Rider/IntelliJ)
 .idea/
+
+# Local env files (Vite)
+*.local
+.env

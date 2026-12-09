@@ -1,3 +1,4 @@
+using Ball.Api.Auth;
 using Ball.Api.Persistence;
 using Ball.Application;
 using Microsoft.EntityFrameworkCore;
@@ -6,6 +7,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddApplication();
 builder.Services.AddPersistence();
+builder.Services.AddAuth();
 
 builder.Services.AddControllers();
 builder.Services.AddHealthChecks();
@@ -24,6 +26,8 @@ using (var scope = app.Services.CreateScope())
 }
 
 app.UseCors();
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.MapHealthChecks("/health");
 app.MapControllers();

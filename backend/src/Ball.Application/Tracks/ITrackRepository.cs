@@ -8,4 +8,5 @@ public interface ITrackRepository
 {
     Task<IReadOnlyList<TrackSummary>> ListSummariesAsync(CancellationToken cancellationToken);
     Task<TrackDetails?> FindDetailsAsync(int id, CancellationToken cancellationToken);
+    Task<bool> IsPublishedAsync(int id, CancellationToken cancellationToken);
 }

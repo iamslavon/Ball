@@ -11,7 +11,6 @@ import { PhysicsWorld } from '@game/physics/PhysicsWorld';
 import { WaveField } from '@game/physics/WaveField';
 import { MaterialLibrary } from '@game/render/MaterialLibrary';
 import { RenderContext } from '@game/render/RenderContext';
-import { LEVELS } from '@shared/levels/levels';
 import { TracksApi, type ApiError } from './api/TracksApi';
 import { EditorConfig as ecfg } from './model/EditorConfig';
 import { TrackEditor } from './model/TrackEditor';
@@ -139,19 +138,10 @@ const panel = new TrackPanel(el('track-panel'), {
   onNew: () => confirmDiscard() && (session.createNew('New track'), panel.say('')),
   onOpen: () => {
     if (!confirmDiscard()) return;
-    openDialog.show(
-      LEVELS.map((l) => l.name),
-      api.list(),
-      (choice) => {
-        if (choice.builtIn !== undefined) {
-          session.openTemplate(LEVELS[choice.builtIn]);
-          panel.say('Built-in track opened as a new one: save it under your own name.');
-        } else if (choice.stored !== undefined) {
-          void run(() => session.openStored(choice.stored!), 'Opened.');
-        }
-        focusTrack();
-      },
-    );
+    openDialog.show(api.list(), (id) => {
+      void run(() => session.openStored(id), 'Opened.');
+      focusTrack();
+    });
   },
   onSave: () => void run(() => session.save(), 'Saved.'),
   onPublish: () => void run(() => session.publish(), 'Published: players now get this version.'),

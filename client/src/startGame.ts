@@ -49,7 +49,14 @@ import { TapPrompt } from './ui/TapPrompt';
 import { formatTime } from './ui/formatTime';
 
 /** Starts the game on the page's #app, #hud, #overlay, #menu, #touch-buttons and #tap-prompt elements. */
-export function startGame(levels: readonly LevelDef[]): void {
+/** What the game lets the outside world follow (e.g. to save race times). */
+export interface GameHandle {
+  readonly events: Pick<EventBus<GameEvents>, 'on'>;
+  /** The level being played. */
+  readonly levelIndex: number;
+}
+
+export function startGame(levels: readonly LevelDef[]): GameHandle {
   const el = (id: string) => document.getElementById(id)!;
 
   // Infrastructure
@@ -107,6 +114,7 @@ export function startGame(levels: readonly LevelDef[]): void {
       else if (passedGate === 0 && !timer.running && !p.finished) timer.start();
       if (lapCompleted) timer.lap();
       if (p.finished) timer.stop();
+      if (p.finished && passedGate !== null) events.emit('raceFinished', { index: session.levelIndex, time: timer.total });
       hud.setRace(p.lap, p.laps, p.nextGate, p.gates, p.finished);
       if (p.finished || !currentLevel) marker.hide();
       else marker.showAt(currentLevel.root.visuals, currentLevel.gates[p.nextGate]);
@@ -222,4 +230,11 @@ export function startGame(levels: readonly LevelDef[]): void {
       });
     });
   }
+
+  return {
+    events,
+    get levelIndex() {
+      return session.levelIndex;
+    },
+  };
 }

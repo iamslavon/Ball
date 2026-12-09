@@ -3,6 +3,10 @@ services:
     build: .
     ports:
       - "8080:8080"
+    environment:
+      # Put these in backend/.env (not committed); see README
+      Auth__GoogleClientId: ${GOOGLE_CLIENT_ID:-}
+      Auth__JwtSigningKey: ${JWT_SIGNING_KEY:?Set JWT_SIGNING_KEY (32+ random characters) in backend/.env}
     volumes:
       - ball-data:/data
 

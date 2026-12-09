@@ -35,6 +35,9 @@ internal sealed class InMemoryTrackRepository : ITrackRepository, ITrackStore
             .Select(t => (TrackDetails?)new TrackDetails(t.Id, t.Name, t.PublishedDefinition!, t.CreatedAt, t.PublishedAt!.Value))
             .FirstOrDefault());
 
+    public Task<bool> IsPublishedAsync(int id, CancellationToken cancellationToken) =>
+        Task.FromResult(_tracks.Any(t => t.Id == id && t.IsPublished));
+
     // ITrackStore
     public Task<IReadOnlyList<AdminTrackSummary>> ListAllSummariesAsync(CancellationToken cancellationToken) =>
         Task.FromResult<IReadOnlyList<AdminTrackSummary>>(_tracks

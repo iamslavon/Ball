@@ -24,7 +24,7 @@ export function emptyTrack(name: string): TrackDoc {
   return { name, start: { x: 0, z: 0 }, gates: [], platforms: [], walls: [], blocks: [] };
 }
 
-/** Editable copy of any track (built-in or loaded); fills in the optional lists. */
+/** Editable copy of any track (loaded or imported); fills in the optional lists. */
 export function toDoc(def: LevelDef): TrackDoc {
   const copy = structuredClone(def) as Partial<TrackDoc> & LevelDef;
   return { ...emptyTrack(def.name), ...copy, walls: copy.walls ?? [], blocks: copy.blocks ?? [] } as TrackDoc;

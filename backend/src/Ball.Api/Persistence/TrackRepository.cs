@@ -20,6 +20,9 @@ public sealed class TrackRepository(ApplicationDbContext db) : ITrackRepository,
             .Select(t => new TrackDetails(t.Id, t.Name, t.PublishedDefinition!, t.CreatedAt, t.PublishedAt!.Value))
             .FirstOrDefaultAsync(cancellationToken);
 
+    public Task<bool> IsPublishedAsync(int id, CancellationToken cancellationToken) =>
+        db.Tracks.AnyAsync(t => t.Id == id && t.PublishedAt != null, cancellationToken);
+
     // ITrackStore: everything, for the editor
     public async Task<IReadOnlyList<AdminTrackSummary>> ListAllSummariesAsync(CancellationToken cancellationToken) =>
         await db.Tracks.AsNoTracking()

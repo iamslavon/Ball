@@ -1,34 +1,21 @@
 import type { AdminTrackSummary } from '../api/TracksApi';
 import { h } from './dom';
 
-export interface OpenChoice {
-  readonly builtIn?: number;
-  readonly stored?: number;
-}
-
-/** Modal list of tracks to open: built-in ones and the ones stored on the server. */
+/** Modal list of the tracks stored on the server. */
 export class OpenDialog {
   constructor(private readonly root: HTMLElement) {}
 
-  /** Shows the dialog; `stored` may still be loading (or fail with a message). */
-  show(builtIn: readonly string[], stored: Promise<readonly AdminTrackSummary[]>, onPick: (choice: OpenChoice) => void): void {
+  /** Shows the dialog; `stored` may still be loading (or fail with a message). `onPick` gets the chosen track's id. */
+  show(stored: Promise<readonly AdminTrackSummary[]>, onPick: (id: number) => void): void {
     const close = () => this.root.classList.remove('visible');
-    const pick = (c: OpenChoice) => {
+    const pick = (id: number) => {
       close();
-      onPick(c);
+      onPick(id);
     };
     const storedList = h('ul', {}, h('li', { class: 'hint' }, 'Loading…'));
-    const builtInList = h('ul');
-    builtIn.forEach((name, i) => {
-      const b = h('button', {}, name);
-      b.addEventListener('click', () => pick({ builtIn: i }));
-      builtInList.append(h('li', {}, b));
-    });
     const cancel = h('button', { class: 'secondary' }, 'Cancel');
     cancel.addEventListener('click', close);
-    this.root.replaceChildren(
-      h('div', { class: 'panel' }, h('h3', {}, 'Open track'), h('h4', {}, 'On the server'), storedList, h('h4', {}, 'Built-in (as a template)'), builtInList, cancel),
-    );
+    this.root.replaceChildren(h('div', { class: 'panel' }, h('h3', {}, 'Open track'), storedList, cancel));
     this.root.classList.add('visible');
 
     stored.then(
@@ -37,7 +24,7 @@ export class OpenDialog {
         storedList.replaceChildren(
           ...tracks.map((t) => {
             const b = h('button', {}, t.name, h('span', { class: t.isPublished ? 'badge published' : 'badge' }, t.isPublished ? 'published' : 'draft'));
-            b.addEventListener('click', () => pick({ stored: t.id }));
+            b.addEventListener('click', () => pick(t.id));
             return h('li', {}, b);
           }),
         );

@@ -1,5 +1,8 @@
+using Ball.Application.Auth;
+using Ball.Application.Results;
 using Ball.Application.Tracks;
 using Ball.Application.Tracks.Admin;
+using Ball.Application.Users;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -17,6 +20,11 @@ public static class DependencyInjection
         services.AddScoped<CreateTrackHandler>();
         services.AddScoped<UpdateTrackHandler>();
         services.AddScoped<PublishTrackHandler>();
+        services.AddScoped<SignInWithGoogleHandler>();
+        services.AddScoped<GetProfileHandler>();
+        services.AddScoped<ChangeNicknameHandler>();
+        services.AddScoped<SubmitTimeHandler>();
+        services.AddScoped<GetBestTimeHandler>();
         services.TryAddSingleton(TimeProvider.System);
         return services;
     }

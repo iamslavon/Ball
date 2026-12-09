@@ -31,7 +31,7 @@ export class TrackSession {
     this.open(null, toDoc({ ...emptyTrack(name) }), false);
   }
 
-  /** A built-in track as a starting point: it becomes a new, unsaved track. */
+  /** A track definition (e.g. an imported file) as a starting point: it becomes a new, unsaved track. */
   openTemplate(def: LevelDef): void {
     this.open(null, toDoc(def), false);
     this.savedJson = ''; // not on the server yet

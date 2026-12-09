@@ -11,6 +11,8 @@ export interface GameEvents {
   levelStarted: { index: number; total: number; name: string };
   levelWon: { isLast: boolean };
   levelLost: undefined;
+  /** A race (all laps) was finished on the level at `index`; `time` in seconds. */
+  raceFinished: { index: number; time: number };
 }
 
 export interface Spawnable {

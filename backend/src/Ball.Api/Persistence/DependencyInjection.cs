@@ -1,5 +1,7 @@
+using Ball.Application.Results;
 using Ball.Application.Tracks;
 using Ball.Application.Tracks.Admin;
+using Ball.Application.Users;
 using Microsoft.EntityFrameworkCore;
 
 namespace Ball.Api.Persistence;
@@ -14,6 +16,8 @@ public static class DependencyInjection
         services.AddScoped<TrackRepository>();
         services.AddScoped<ITrackRepository>(provider => provider.GetRequiredService<TrackRepository>());
         services.AddScoped<ITrackStore>(provider => provider.GetRequiredService<TrackRepository>());
+        services.AddScoped<IUserStore, UserRepository>();
+        services.AddScoped<IBestTimeStore, BestTimeRepository>();
         return services;
     }
 }

@@ -175,6 +175,12 @@ export const GameConfig = {
   ui: {
     winMessageDelayMs: 600,
   },
+  account: {
+    nickname: { min: 2, max: 24 }, // same limits as the backend (User.MinNicknameLength / MaxNicknameLength)
+  },
+  online: {
+    timeoutMs: 8000, // give up loading the tracks after this and say the server is unavailable
+  },
 } as const;
 
 export type Config = typeof GameConfig;
