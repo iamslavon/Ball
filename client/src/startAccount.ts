@@ -9,10 +9,9 @@ import { GoogleSignIn } from './account/GoogleSignIn';
 import { SessionStore } from './account/SessionStore';
 import { GameConfig as cfg } from './config/GameConfig';
 import { LeaderboardApi } from './results/LeaderboardApi';
-import { BestTimeTracker } from './results/BestTimeTracker';
+import { LeaderboardSync } from './results/LeaderboardSync';
 import type { GameHandle } from './startGame';
 import { AccountPanel } from './ui/AccountPanel';
-import { BestTimeLabel } from './ui/BestTimeLabel';
 
 export interface AccountSettings {
   /** Backend origin, e.g. https://api.example.com; '' = same origin (the dev server proxies /api). */
@@ -24,7 +23,7 @@ export interface AccountSettings {
   readonly trackIdAt: (levelIndex: number) => number;
 }
 
-/** Shows the account panel on #account and the player's best time on #best-time. */
+/** Shows the account panel on #account and syncs the game's personal bests with the leaderboard. */
 export function startAccount(settings: AccountSettings): Account {
   const el = (id: string) => document.getElementById(id)!;
   const account = new Account(new AccountApi(settings.apiUrl), new SessionStore(window.localStorage));
@@ -33,10 +32,7 @@ export function startAccount(settings: AccountSettings): Account {
     if (!profile) google.forget();
   });
   new AccountPanel(el('account'), account, (parent) => google.renderButton(parent), cfg.account.nickname);
-
-  const label = new BestTimeLabel(el('best-time'));
-  const bestTimes = new BestTimeTracker(new LeaderboardApi(settings.apiUrl), account, settings.trackIdAt, settings.game);
-  bestTimes.events.on('changed', (state) => label.show(state));
+  new LeaderboardSync(new LeaderboardApi(settings.apiUrl), account, settings.trackIdAt, settings.game, settings.game.personalBests);
 
   void account.refresh();
   return account;

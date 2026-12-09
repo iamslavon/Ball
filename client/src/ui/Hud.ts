@@ -1,49 +1,71 @@
 import type { FrameUpdatable } from '../core/GameLoop';
 import type { RaceTimes } from '../gameplay/RaceTimer';
+import type { RaceProgress } from '../gameplay/rules/LapRaceRule';
+import { FixedDigits } from './FixedDigits';
 import { formatTime } from './formatTime';
 
-/** Level name, race progress, race times and live speed. Writes to the DOM only when a shown value changes. */
+/**
+ * Race HUD, laid out like time-trial racers: track, lap and gate top-left, the race clock with the
+ * current lap top-center, the speedometer bottom-left.
+ * Writes to the DOM only when a shown value changes.
+ */
 export class Hud implements FrameUpdatable {
-  private readonly levelEl: HTMLDivElement;
-  private readonly raceEl: HTMLDivElement;
-  private readonly timeEl: HTMLDivElement;
-  private readonly lapsEl: HTMLDivElement;
-  private readonly speedEl: HTMLDivElement;
+  private readonly trackEl: HTMLDivElement;
+  private readonly lapEl: HTMLDivElement;
+  private readonly gateEl: HTMLDivElement;
+  private readonly clockEl: HTMLDivElement;
+  private readonly total: FixedDigits;
+  private readonly lapTime: FixedDigits;
+  private readonly promptEl: HTMLDivElement;
+  private readonly speedDigits: FixedDigits;
   private shownKmh = -1;
-  private shownTime = '';
-  private shownLaps = -1;
+  private shownStarted = false;
   private showTimes = false;
 
   constructor(
     root: HTMLElement,
     private readonly speed: () => number, // m/s
     private readonly times: RaceTimes,
-    hint: string,
+    startPrompt: string,
   ) {
-    this.levelEl = root.appendChild(document.createElement('div'));
-    this.raceEl = root.appendChild(document.createElement('div'));
-    this.timeEl = root.appendChild(document.createElement('div'));
-    this.lapsEl = root.appendChild(document.createElement('div'));
-    this.speedEl = root.appendChild(document.createElement('div'));
-    const hintEl = root.appendChild(document.createElement('div'));
-    hintEl.className = 'hint';
-    hintEl.textContent = hint;
+    const add = <K extends keyof HTMLElementTagNameMap>(parent: HTMLElement, tag: K, className: string) => {
+      const e = parent.appendChild(document.createElement(tag));
+      e.className = className;
+      return e;
+    };
+    const track = add(root, 'div', 'hud-track');
+    this.trackEl = add(track, 'div', 'name');
+    this.lapEl = add(track, 'div', 'lap');
+    this.gateEl = add(track, 'div', 'gate');
+
+    this.clockEl = add(root, 'div', 'hud-clock');
+    this.total = new FixedDigits(add(this.clockEl, 'div', 'total'));
+    const lapTime = add(this.clockEl, 'div', 'lap-time');
+    add(lapTime, 'span', 'label').textContent = 'LAP';
+    this.lapTime = new FixedDigits(add(lapTime, 'span', ''));
+    this.promptEl = add(this.clockEl, 'div', 'prompt');
+    this.promptEl.textContent = startPrompt;
+
+    const speedo = add(root, 'div', 'hud-speed');
+    this.speedDigits = new FixedDigits(add(speedo, 'b', ''));
+    add(speedo, 'span', 'unit').textContent = 'km/h';
   }
 
-  setLevel(index: number, total: number, name: string): void {
-    this.levelEl.textContent = `Level ${index + 1}/${total} — ${name}`;
+  setTrack(name: string): void {
+    this.trackEl.textContent = name;
   }
 
-  setRace(lap: number, laps: number, nextGate: number, gates: number, finished: boolean): void {
+  setRace(p: RaceProgress): void {
     this.showTimes = true;
-    this.raceEl.textContent = finished ? `Lap ${laps}/${laps} — finished` : `Lap ${lap}/${laps} · Gate ${nextGate + 1}/${gates}`;
+    this.clockEl.classList.add('visible');
+    this.lapEl.innerHTML = `<small>LAP</small> ${p.lap}<small>/${p.laps}</small>`;
+    this.gateEl.textContent = p.finished ? 'Finished' : `Gate ${p.nextGate + 1}/${p.gates}`;
   }
 
   clearRace(): void {
     this.showTimes = false;
-    this.raceEl.textContent = this.timeEl.textContent = this.lapsEl.textContent = '';
-    this.shownTime = '';
-    this.shownLaps = -1;
+    this.clockEl.classList.remove('visible');
+    this.lapEl.textContent = this.gateEl.textContent = '';
   }
 
   frameUpdate(): void {
@@ -51,19 +73,17 @@ export class Hud implements FrameUpdatable {
     const kmh = Math.round(this.speed() * 3.6);
     if (kmh === this.shownKmh) return;
     this.shownKmh = kmh;
-    this.speedEl.textContent = `Speed: ${kmh} km/h`;
+    this.speedDigits.set(String(kmh));
   }
 
   private updateTimes(): void {
     const t = this.times;
-    const text = `Time ${formatTime(t.total)} · Lap ${formatTime(t.running || !t.laps.length ? t.currentLap : t.laps[t.laps.length - 1])}`;
-    if (text !== this.shownTime) {
-      this.shownTime = text;
-      this.timeEl.textContent = text;
-    }
-    if (t.laps.length !== this.shownLaps) {
-      this.shownLaps = t.laps.length;
-      this.lapsEl.textContent = t.laps.map((s, i) => `L${i + 1} ${formatTime(s)}`).join(' · ');
+    this.total.set(formatTime(t.total)); // FixedDigits writes only what changed
+    this.lapTime.set(formatTime(t.running || !t.laps.length ? t.currentLap : t.laps[t.laps.length - 1]));
+    const started = t.running || t.laps.length > 0;
+    if (started !== this.shownStarted) {
+      this.shownStarted = started;
+      this.clockEl.classList.toggle('started', started); // hides the "go through the start gate" prompt
     }
   }
 }

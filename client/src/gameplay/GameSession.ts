@@ -2,17 +2,30 @@ import type { EventBus } from '../core/EventBus';
 import type { FixedUpdatable, FrameUpdatable } from '../core/GameLoop';
 import type { Level } from '../entities/Level';
 import type { LevelDef } from '@shared/levels/LevelDef';
+import type { Vec3Like } from '../physics/RigidBodyLike';
 import type { Toggleable } from './BallController';
 import type { LevelRule } from './rules/LevelRule';
 
-export type SessionState = 'playing' | 'won' | 'lost' | 'finished';
+export type SessionState = 'playing' | 'finished' | 'respawning';
 
 export interface GameEvents {
-  levelStarted: { index: number; total: number; name: string };
-  levelWon: { isLast: boolean };
-  levelLost: undefined;
+  levelStarted: { index: number; name: string };
+  /** The level's win condition was met (e.g. all laps of the race done). */
+  levelFinished: undefined;
+  /** The player fell off (a lose rule fired); they come back after the respawn delay. */
+  fellOff: undefined;
+  /** The player was put back on the track mid-race. */
+  respawned: undefined;
   /** A race (all laps) was finished on the level at `index`; `time` in seconds. */
   raceFinished: { index: number; time: number };
+}
+
+/** Where and when a player who fell off comes back. */
+export interface RespawnPolicy {
+  /** Seconds (simulation time) from the fall to the respawn. */
+  readonly delay: number;
+  /** World surface point to put the player on, or null to restart the level (e.g. the race hasn't started yet). */
+  point(): Vec3Like | null;
 }
 
 export interface Spawnable {
@@ -21,14 +34,15 @@ export interface Spawnable {
 }
 
 /**
- * Level flow and state machine. Knows nothing about rendering, physics details
- * or the DOM — it builds levels and rules through injected factories.
+ * Flow on the chosen track: start, finish, fall off and respawn, restart; another track only when the player picks one.
+ * Knows nothing about rendering, physics details or the DOM — it builds levels and rules through injected factories.
  */
 export class GameSession implements FixedUpdatable, FrameUpdatable {
   private level: Level | null = null;
   private rules: readonly LevelRule[] = [];
   private index = 0;
   private _state: SessionState = 'playing';
+  private respawnIn = 0;
 
   constructor(
     private readonly levels: readonly LevelDef[],
@@ -37,6 +51,7 @@ export class GameSession implements FixedUpdatable, FrameUpdatable {
     private readonly player: Spawnable,
     private readonly controller: Toggleable,
     private readonly events: EventBus<GameEvents>,
+    private readonly respawn: RespawnPolicy,
   ) {}
 
   get state(): SessionState {
@@ -62,17 +77,12 @@ export class GameSession implements FixedUpdatable, FrameUpdatable {
     this.player.placeAt(p.x, p.y, p.z);
     for (const rule of this.rules) rule.reset?.();
     this.setState('playing');
-    this.events.emit('levelStarted', { index: this.index, total: this.levels.length, name: def.name });
-  }
-
-  /** Next level after a win; from the start after the last one. */
-  advance(): void {
-    if (this._state === 'won') this.load(this.index + 1);
-    else if (this._state === 'finished') this.load(0);
+    this.events.emit('levelStarted', { index: this.index, name: def.name });
   }
 
   fixedUpdate(dt: number): void {
     this.level?.fixedUpdate(dt);
+    if (this._state === 'respawning') return this.waitToRespawn(dt);
     if (this._state !== 'playing') return;
 
     for (const rule of this.rules) {
@@ -87,14 +97,25 @@ export class GameSession implements FixedUpdatable, FrameUpdatable {
   }
 
   private win(): void {
-    const isLast = this.index === this.levels.length - 1;
-    this.setState(isLast ? 'finished' : 'won');
-    this.events.emit('levelWon', { isLast });
+    this.setState('finished');
+    this.events.emit('levelFinished', undefined);
   }
 
   private lose(): void {
-    this.setState('lost');
-    this.events.emit('levelLost', undefined);
+    this.setState('respawning');
+    this.respawnIn = this.respawn.delay;
+    this.events.emit('fellOff', undefined);
+  }
+
+  private waitToRespawn(dt: number): void {
+    this.respawnIn -= dt;
+    if (this.respawnIn > 0) return;
+    const p = this.respawn.point();
+    if (!p) return this.restart();
+    this.player.placeAt(p.x, p.y, p.z);
+    for (const rule of this.rules) rule.respawned?.();
+    this.setState('playing');
+    this.events.emit('respawned', undefined);
   }
 
   private setState(s: SessionState): void {

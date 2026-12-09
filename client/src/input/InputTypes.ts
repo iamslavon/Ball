@@ -3,7 +3,7 @@ export interface DirectionInput {
   readonly direction: { readonly x: number; readonly z: number };
 }
 
-export type GameAction = 'restart' | 'confirm' | 'mute' | 'menu';
+export type GameAction = 'restart' | 'menu' | 'help' | 'mute';
 
 export interface ActionInput {
   /** Returns an unsubscribe function. */

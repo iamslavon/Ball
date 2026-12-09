@@ -47,6 +47,11 @@ export const GameConfig = {
   race: {
     laps: 3,
   },
+  respawn: {
+    delaySec: 2, // from falling off to coming back (the race clock keeps running: that's the penalty)
+    afterGate: 1.5, // meters past the last gate passed
+    ghost: { opacity: 0.35, holdSec: 1.2, fadeSec: 0.8 }, // see-through right after a respawn, then back to solid
+  },
   render: {
     fov: 50,
     background: 0xcfe1ea, // = water.look.skyHorizon
@@ -158,7 +163,7 @@ export const GameConfig = {
     finish: { gain: 0.07, notes: [880, 1109, 1320, 1760] as const, spacing: 0.1 }, // A major arpeggio
   },
   ui: {
-    winMessageDelayMs: 600,
+    finishDelayMs: 600, // the finish card appears after the finish pulse has started
   },
   account: {
     nickname: { min: 2, max: 24 }, // same limits as the backend (User.MinNicknameLength / MaxNicknameLength)

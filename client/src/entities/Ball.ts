@@ -19,7 +19,8 @@ export class Ball implements FrameUpdatable, Disposable {
 
   constructor(
     private readonly ctx: WorldContext,
-    material: THREE.Material,
+    /** The ball's own material (nothing else uses it), so its opacity can change. */
+    private readonly material: THREE.Material,
     cfg: BallConfig,
   ) {
     this.radius = cfg.radius;
@@ -47,6 +48,17 @@ export class Ball implements FrameUpdatable, Disposable {
     b.force.setZero();
     b.torque.setZero();
     b.quaternion.set(0, 0, 0, 1);
+  }
+
+  /** 1 = solid; below 1 the ball is see-through (e.g. right after a respawn). */
+  setOpacity(opacity: number): void {
+    const transparent = opacity < 1;
+    if (this.material.transparent !== transparent) {
+      this.material.transparent = transparent;
+      this.material.depthWrite = !transparent;
+      this.material.needsUpdate = true; // switches the shader program; happens only at the start and end of a fade
+    }
+    this.material.opacity = opacity;
   }
 
   get horizontalSpeed(): number {

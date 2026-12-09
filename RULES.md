@@ -6,7 +6,7 @@ Every change to this project follows these rules. If a change can't, update this
 
 | Principle | What it means here |
 |---|---|
-| **S** — Single responsibility | One class = one job. `Ball` owns body + mesh. `BallController` turns input into force. `GameSession` runs level flow. `Hud` only displays. |
+| **S** — Single responsibility | One class = one job. `Ball` owns body + mesh. `BallController` turns input into force. `GameSession` runs the race flow on the chosen track. `Hud` only displays. |
 | **O** — Open/closed | Extend by **adding** a class, not editing existing ones. New win/lose condition → new `LevelRule`. New input device → new `DirectionInput`. New track → built in the editor and published on the backend. |
 | **L** — Liskov | Any implementation of an interface is a drop-in replacement (e.g. `GamepadInput` for `KeyboardInput`). No `instanceof` checks on abstractions. |
 | **I** — Interface segregation | Small interfaces: `FixedUpdatable`, `FrameUpdatable`, `Disposable`, `DirectionInput`, `ActionInput`, `LevelRule`, `RigidBodyLike`. Depend only on what you use. |
@@ -75,17 +75,17 @@ client/                    the game (Vite); deployed to GitHub Pages
     startGame.ts           composition root: the only place that wires concrete classes (also used by the editor's test drive)
     startAccount.ts        composition root for the player account (Google sign-in) and best times; main.ts calls it only with a backend and VITE_GOOGLE_CLIENT_ID
     online/                PublishedTracksApi, OnlineTracks (published tracks from the backend)
-    results/               LeaderboardApi, BestTimeTracker (loads the player's best time per track, reports finished races)
+    results/               LeaderboardApi, LeaderboardSync (loads the player's saved best per track into PersonalBests, reports finished races)
     account/               AccountApi (backend), SessionStore (localStorage), GoogleSignIn (Google button), Account (signed-in state)
     config/GameConfig.ts   all tuning values
     core/                  GameLoop, EventBus, Disposable (engine-agnostic)
     physics/               PhysicsWorld, RigidBodyLike, ReferenceFrame, WaveField, FloatingMotion, Buoyancy
     render/                RenderContext, MaterialLibrary, textures
     audio/                 AudioEngine, synthesized sounds, noise buffers
-    entities/              Ball, Level + LevelRoot (one rigid whole), Platform, Wall, Block, Gate, GateMarker, WaterSurface, PulseEffect, SplashEffect
-    gameplay/              GameSession, BallController, rules/ (incl. LapRaceRule: laps through gates)
-    input/                 input interfaces, KeyboardInput, TiltInput (device tilt), TouchButtons, CombinedDirectionInput
-    ui/                    Hud, MessageOverlay, LevelMenu, TapPrompt, AccountPanel, BestTimeLabel
+    entities/              Ball, Level + LevelRoot (one rigid whole), Platform, Wall, Block, Gate, GateMarker, WaterSurface, PulseEffect, SplashEffect, GhostEffect
+    gameplay/              GameSession, BallController, RaceTimer, Odometer, PersonalBests, GateRespawn, rules/ (incl. LapRaceRule: laps through gates)
+    input/                 input interfaces, KeyboardInput, TiltInput (device tilt), ActionButtons (toolbar), CombinedDirectionInput
+    ui/                    Hud, FinishPanel, Modal (+ TrackMenu, ControlsDialog), MessageOverlay, TapPrompt, AccountPanel
 editor/                    track editor (Vite, port 5174); src/main.ts is its composition root
   src/model/               TrackEditor (all edits, undo/redo), TrackDoc, TrackSession (save/publish via API)
   src/view/                3D preview (the game's own Level), pick boxes, outlines, camera rig
@@ -100,5 +100,6 @@ backend/                   .NET: src/Ball.Api, src/Ball.Application, src/Ball.Do
 - Track format changes stay backward compatible: new fields are optional with documented defaults, so stored tracks keep loading.
 - Backend stores a track as JSON in the shared track format: a working copy (`Definition`) plus the copy players get (`PublishedDefinition`, set on publish). `/api/tracks` = published only; `/api/admin/tracks` = editor (drafts, create/update/publish; no auth yet).
 - Accounts: players sign in with Google only. The client gets a Google ID token (Google Identity Services); `POST /api/auth/google` checks it (`IGoogleTokenValidator`), finds or creates the `User` (by Google `sub`) and returns the app's own JWT (`IAccessTokenIssuer`), sent as `Authorization: Bearer`. `/api/me` needs it. Playing never needs an account.
+- Play: the player picks a track and races on it; there is no level progression. After the finish the Finish card offers Restart or the track list. Falling off doesn't end the race: after `respawn.delaySec` the ball comes back just past the last gate passed (see-through for a moment) and the clock keeps running.
 - Leaderboards: one `TrackTime` per user and published track (table `Leaderboard`), holding the user's best total race time in ms; only a faster finish updates it. `GET`/`POST /api/leaderboards/{trackId}/me` (`LeaderboardController`). Times are trusted as sent (no anti-cheat yet).
 - Backend: one class per file, dependencies via DI (constructor injection), HTTP API through `[ApiController]` controllers grouped by audience: `Controllers/Api/` for the public game API (e.g. `TracksController`), `Controllers/Admin/` for admin later; one controller per resource, no Minimal API endpoints; controllers stay thin and only call Application handlers. Request/response DTOs live in a `Models/` folder next to their controllers (`Controllers/Api/Models`, `Controllers/Admin/Models`).

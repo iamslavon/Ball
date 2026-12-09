@@ -21,7 +21,7 @@ npm run dev        # http://localhost:5173, live reload
 npm run build      # typecheck + production build into client/dist/
 ```
 
-Controls: arrows accelerate / brake · R: restart · Enter: next level · L or Esc: level list · M: mute
+Controls: arrows accelerate / brake · R: restart · L or Esc: track list · H: controls help · M: mute (also on the toolbar buttons)
 
 ## Editor
 

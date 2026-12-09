@@ -12,6 +12,13 @@ export interface RaceProgress {
   readonly finished: boolean;
 }
 
+/** The last gate passed and which way: the place to put the player back after a fall. */
+export interface PassedGate {
+  readonly gate: number;
+  /** +1 = passed along the gate's heading, −1 = the other way. */
+  readonly side: 1 | -1;
+}
+
 export interface RaceListener {
   /** `passedGate` is the gate just passed, or null on (re)start. */
   onRaceProgress(progress: RaceProgress, passedGate: number | null, lapCompleted: boolean): void;
@@ -29,6 +36,7 @@ export class LapRaceRule implements LevelRule {
   private started = false;
   private finished = false;
   private prevAlong = NaN; // NaN → no previous reading yet
+  private passed: { gate: number; side: 1 | -1 } | null = null;
   private readonly progress = { lap: 1, laps: 0, nextGate: 0, gates: 0, finished: false };
 
   constructor(
@@ -41,7 +49,17 @@ export class LapRaceRule implements LevelRule {
     this.progress.gates = gates.length;
   }
 
+  /** Null until the start gate has been passed. */
+  get lastPassed(): PassedGate | null {
+    return this.passed;
+  }
+
+  respawned(): void {
+    this.prevAlong = NaN; // the body jumped: a reading from before must not count as a crossing
+  }
+
   reset(): void {
+    this.passed = null;
     this.next = 0;
     this.lapsDone = 0;
     this.started = false;
@@ -65,6 +83,7 @@ export class LapRaceRule implements LevelRule {
     if (!crossed) return null;
 
     const passed = this.next;
+    this.passed = { gate: passed, side: r.along >= 0 ? 1 : -1 };
     let lapCompleted = false;
     if (passed === 0) {
       if (this.started) {

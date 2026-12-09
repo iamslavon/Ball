@@ -49,6 +49,9 @@ export interface GatePose {
   readonly z: number;
   /** Rotation about Y that turns local −z into the pass direction. */
   readonly yaw: number;
+  /** Pass direction on the ground (unit vector), in the level's frame. */
+  readonly forwardX: number;
+  readonly forwardZ: number;
   readonly halfWidth: number;
   readonly height: number;
 }
@@ -64,10 +67,10 @@ export class Gate implements GateSensor, GatePose, Disposable {
   readonly y: number;
   readonly z: number;
   readonly yaw: number;
+  readonly forwardX: number;
+  readonly forwardZ: number;
   readonly halfWidth: number;
   readonly height: number;
-  private readonly dirX: number;
-  private readonly dirZ: number;
   private readonly group = new THREE.Group();
   private readonly geometries: THREE.BufferGeometry[];
   private readonly world = new CANNON.Vec3();
@@ -92,8 +95,8 @@ export class Gate implements GateSensor, GatePose, Disposable {
     this.yaw = -h; // local x → (cos h, sin h) sideways, local −z → (sin h, −cos h) forward
     this.halfWidth = w / 2;
     this.height = H;
-    this.dirX = Math.sin(h);
-    this.dirZ = -Math.cos(h);
+    this.forwardX = Math.sin(h);
+    this.forwardZ = -Math.cos(h);
 
     const material = isStart ? materials.gateStart : materials.gateFrame;
     const postGeometry = new THREE.BoxGeometry(t, H + t, t).translate(0, (H + t) / 2, 0);
@@ -132,8 +135,8 @@ export class Gate implements GateSensor, GatePose, Disposable {
     const l = this.frame.pointToLocalFrame(this.world, this.local);
     const dx = l.x - this.x;
     const dz = l.z - this.z;
-    this.reading.along = dx * this.dirX + dz * this.dirZ;
-    this.reading.lateral = -dx * this.dirZ + dz * this.dirX;
+    this.reading.along = dx * this.forwardX + dz * this.forwardZ;
+    this.reading.lateral = -dx * this.forwardZ + dz * this.forwardX;
     this.reading.rise = l.y - this.y;
     return this.reading;
   }
