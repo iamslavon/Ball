@@ -46,8 +46,8 @@ const water = new WaterSurface(render.scene, waves, cfg.water);
 const grid = new GridLines(render.scene, cfg.water.size, ecfg.colors.grid);
 grid.show(ecfg.defaultGrid);
 
-const levelConfig: LevelConfig = { platform: cfg.level, hole: cfg.hole, gate: cfg.gate, wall: cfg.wall, block: cfg.block, movable: false };
-const preview = new TrackPreview((def, lc, player) => new Level({ scene: render.scene, physics }, materials, def, lc, player, cfg.ball.radius), levelConfig);
+const levelConfig: LevelConfig = { platform: cfg.level, gate: cfg.gate, wall: cfg.wall, block: cfg.block, movable: false };
+const preview = new TrackPreview((def, lc) => new Level({ scene: render.scene, physics }, materials, def, lc), levelConfig);
 const sizes: ObjectSizes = { plateThickness: cfg.level.plateThickness, gate: cfg.gate, wall: cfg.wall, block: cfg.block, ballRadius: cfg.ball.radius };
 const proxies = new PickProxies(render.scene, sizes);
 const labels = new GateLabels(render.scene, cfg.gate.height + 0.8);

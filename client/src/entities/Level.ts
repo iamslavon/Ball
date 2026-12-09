@@ -3,10 +3,8 @@ import { DisposableBag, type Disposable } from '../core/Disposable';
 import type { FixedUpdatable, FrameUpdatable } from '../core/GameLoop';
 import type { LevelDef } from '@shared/levels/LevelDef';
 import { levelBounds, type Bounds } from '@shared/levels/footprint';
-import type { RigidBodyLike } from '../physics/RigidBodyLike';
 import { Block, type BlockConfig, type BlockMaterials } from './Block';
 import { Gate, type GateConfig, type GateMaterials } from './Gate';
-import { Hole, type CupMaterials, type HoleConfig } from './Hole';
 import { LevelRoot } from './LevelRoot';
 import { Platform, type PlatformConfig } from './Platform';
 import { Wall, type WallConfig, type WallMaterials } from './Wall';
@@ -16,7 +14,6 @@ export type { Bounds };
 
 export interface LevelConfig {
   readonly platform: PlatformConfig;
-  readonly hole: HoleConfig;
   readonly gate: GateConfig;
   readonly wall: WallConfig;
   readonly block: BlockConfig;
@@ -31,7 +28,6 @@ export interface LevelConfig {
  */
 export class Level implements FixedUpdatable, FrameUpdatable, Disposable {
   readonly root: LevelRoot;
-  readonly hole: Hole | null;
   /** In pass order; gates[0] is start/finish. */
   readonly gates: readonly Gate[];
   readonly bounds: Bounds;
@@ -41,21 +37,16 @@ export class Level implements FixedUpdatable, FrameUpdatable, Disposable {
 
   constructor(
     ctx: WorldContext,
-    materials: BlockMaterials & CupMaterials & GateMaterials & WallMaterials,
+    materials: BlockMaterials & GateMaterials & WallMaterials,
     readonly def: LevelDef,
     cfg: LevelConfig,
-    player: RigidBodyLike,
-    playerRadius: number,
   ) {
     this.root = this.resources.add(new LevelRoot(ctx, cfg.movable)); // first in → disposed last
     for (const p of def.platforms) {
-      this.resources.add(new Platform(this.root, materials, p, cfg.platform, def.hole ?? null));
+      this.resources.add(new Platform(this.root, materials, p, cfg.platform));
     }
     for (const w of def.walls ?? []) this.resources.add(new Wall(this.root, materials, w, cfg.wall));
     for (const b of def.blocks ?? []) this.resources.add(new Block(this.root, materials, b, cfg.block));
-    this.hole = def.hole
-      ? this.resources.add(new Hole(this.root, materials, def.hole, cfg.hole, player, playerRadius, this.root.body))
-      : null;
     this.gates = def.gates.map((g, i) =>
       this.resources.add(new Gate(this.root, materials, g, cfg.gate, i === 0, this.root.body)),
     );
@@ -73,7 +64,6 @@ export class Level implements FixedUpdatable, FrameUpdatable, Disposable {
 
   fixedUpdate(dt: number): void {
     for (const b of this.behaviours) b.fixedUpdate(dt);
-    this.hole?.fixedUpdate(dt);
   }
 
   frameUpdate(): void {

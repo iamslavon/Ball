@@ -25,14 +25,7 @@ export const GameConfig = {
   },
   level: {
     plateThickness: 0.5,
-    rimMargin: 0.1, // precise collision only this far around a hole; flat boxes elsewhere
     loseY: -8,
-  },
-  hole: {
-    cupDepth: 1.3, // ball diameter is 1
-    pullDown: 40, // extra m/s² down while over the hole; 0 = pure physics
-    pullIn: 25, // m/s² toward hole center while over it
-    wallSegments: 24, // collision boxes around the cup wall
   },
   gate: {
     width: 2.4, // default opening; ball diameter is 1
@@ -159,14 +152,6 @@ export const GameConfig = {
       bubbles: 36, // at full speed
       bubbleFreq: [450, 2400] as const, // Hz
       bubbleSpread: 0.45, // s
-    },
-    hole: {
-      clunkGain: 0.9,
-      ringGain: 0.15,
-      chimeGain: 0.05,
-      chimeNotes: [880, 1320] as const, // A5 → E6 (a fifth up)
-      chimeDelay: 0.12,
-      chimeSpacing: 0.09,
     },
     gate: { gain: 0.05, notes: [880] as const, spacing: 0 },
     lap: { gain: 0.06, notes: [880, 1320] as const, spacing: 0.09 },

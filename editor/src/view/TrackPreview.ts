@@ -1,5 +1,4 @@
 import type * as THREE from 'three';
-import * as CANNON from 'cannon-es';
 import type { Level, LevelConfig } from '@game/entities/Level';
 import type { LevelDef } from '@shared/levels/LevelDef';
 
@@ -9,10 +8,9 @@ import type { LevelDef } from '@shared/levels/LevelDef';
  */
 export class TrackPreview {
   private level: Level | null = null;
-  private readonly player = new CANNON.Body({ mass: 1 }); // only for holes; never simulated here
 
   constructor(
-    private readonly createLevel: (def: LevelDef, cfg: LevelConfig, player: CANNON.Body) => Level,
+    private readonly createLevel: (def: LevelDef, cfg: LevelConfig) => Level,
     private readonly cfg: LevelConfig,
   ) {}
 
@@ -23,7 +21,7 @@ export class TrackPreview {
 
   show(def: LevelDef): void {
     this.level?.dispose();
-    this.level = this.createLevel(def, this.cfg, this.player);
+    this.level = this.createLevel(def, this.cfg);
     this.level.frameUpdate(); // put the visuals where the (static) body is
   }
 

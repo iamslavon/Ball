@@ -49,17 +49,11 @@ export class Buoyancy implements FixedUpdatable, SubmersionSensor {
     private readonly cfg: BuoyancyConfig,
     private readonly gravity: number, // magnitude, m/s²
     private readonly onSplash: (splash: SplashInfo) => void,
-    /** Dry places below the water line (e.g. the cup under a hole): no water acts there. */
-    private readonly isSheltered: (position: Vec3Like) => boolean = () => false,
   ) {}
 
   fixedUpdate(dt: number): void {
     const { body: b, radius: r } = this;
     const p = b.position;
-    if (this.isSheltered(p)) {
-      this.submerged = 0;
-      return;
-    }
     const surface = this.water.heightAt(p.x, p.z);
     const depth = Math.min(Math.max(surface - (p.y - r), 0), 2 * r); // how deep the lowest point is
     this.submerged = (depth * depth * (3 * r - depth)) / (4 * r * r * r); // cap volume / sphere volume

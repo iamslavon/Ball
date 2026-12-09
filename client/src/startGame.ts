@@ -7,7 +7,6 @@ import './style.css';
 import { AudioEngine } from './audio/AudioEngine';
 import { createBrownNoiseBuffer, createWhiteNoiseBuffer } from './audio/createNoiseBuffer';
 import { ChimeSound } from './audio/ChimeSound';
-import { HoleSound } from './audio/HoleSound';
 import { SplashSound } from './audio/SplashSound';
 import { RollingSound } from './audio/RollingSound';
 import { GameConfig as cfg } from './config/GameConfig';
@@ -24,7 +23,6 @@ import { BallController } from './gameplay/BallController';
 import { GameSession, type GameEvents } from './gameplay/GameSession';
 import { RaceTimer } from './gameplay/RaceTimer';
 import { FallRule } from './gameplay/rules/FallRule';
-import { HoleCaptureRule } from './gameplay/rules/HoleCaptureRule';
 import { LapRaceRule, type RaceListener } from './gameplay/rules/LapRaceRule';
 import type { LevelRule } from './gameplay/rules/LevelRule';
 import { SubmergedRule } from './gameplay/rules/SubmergedRule';
@@ -85,7 +83,7 @@ export function startGame(levels: readonly LevelDef[]): GameHandle {
         splash.play(s.x, s.y, s.z, s.speed);
         water?.addSplash(s.x, s.z, s.speed / cfg.water.foam.fullSpeed);
         splashSound.play(s.speed);
-      }, (p) => currentLevel?.hole?.shelters(p) ?? false) // the cup under the hole is dry
+      })
     : null;
 
   // Input: keyboard everywhere; on phones/tablets also device tilt + on-screen buttons
@@ -102,7 +100,7 @@ export function startGame(levels: readonly LevelDef[]): GameHandle {
   const events = new EventBus<GameEvents>();
   let currentLevel: Level | null = null;
   const createLevel = (def: LevelDef): Level => {
-    const level = new Level(world, materials, def, { platform: cfg.level, hole: cfg.hole, gate: cfg.gate, wall: cfg.wall, block: cfg.block, movable: !!waves }, ball.body, ball.radius);
+    const level = new Level(world, materials, def, { platform: cfg.level, gate: cfg.gate, wall: cfg.wall, block: cfg.block, movable: !!waves });
     if (waves) level.attach(new FloatingMotion(level.root.body, waves, level.bounds, cfg.float, [ballLoad]));
     return (currentLevel = level);
   };
@@ -127,7 +125,6 @@ export function startGame(levels: readonly LevelDef[]): GameHandle {
     createLevel,
     (level) => {
       const rules: LevelRule[] = [new FallRule(ball.body, cfg.level.loseY)];
-      if (level.hole) rules.push(new HoleCaptureRule(level.hole, ball.body));
       if (level.gates.length) rules.push(new LapRaceRule(level.gates, ball.body, cfg.race.laps, race));
       if (buoyancy) rules.push(new SubmergedRule(buoyancy, cfg.buoyancy.lostAtSubmerged));
       return rules;
@@ -150,7 +147,6 @@ export function startGame(levels: readonly LevelDef[]): GameHandle {
     { ...cfg.audio.rolling, fullSpeed: cfg.drive.maxSpeed },
     ball.radius,
   );
-  const holeSound = new HoleSound(audio, noise.white, cfg.audio.hole);
   const splashSound = new SplashSound(audio, noise.white, cfg.audio.splash);
   const gateSound = new ChimeSound(audio, cfg.audio.gate);
   const lapSound = new ChimeSound(audio, cfg.audio.lap);
@@ -174,11 +170,7 @@ export function startGame(levels: readonly LevelDef[]): GameHandle {
   });
   events.on('levelWon', ({ isLast }) => {
     const level = currentLevel;
-    if (level?.hole) {
-      const { x, z, radius } = level.hole.def;
-      pulse.play(level.root.visuals, x, 0, z, radius);
-      holeSound.play();
-    } else if (level?.gates.length) {
+    if (level?.gates.length) {
       const finish = level.gates[0];
       pulse.play(level.root.visuals, finish.x, finish.y, finish.z, finish.halfWidth);
       finishSound.play();

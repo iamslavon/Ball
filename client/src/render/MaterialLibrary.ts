@@ -9,9 +9,6 @@ export class MaterialLibrary implements Disposable {
   /** Ramp slopes: darker than flat tops, so slopes stand out (lighting alone barely shows a gentle slope). */
   readonly rampTop = new THREE.MeshLambertMaterial({ color: 0xcdbb94 });
   readonly wall = new THREE.MeshLambertMaterial({ color: 0x8a7a5c });
-  readonly cupWall = new THREE.MeshLambertMaterial({ color: 0x2b3a4c, side: THREE.BackSide });
-  readonly cupFloor = new THREE.MeshLambertMaterial({ color: 0x1a2330 });
-  readonly depthMask = new THREE.MeshBasicMaterial({ colorWrite: false });
   readonly gateFrame = new THREE.MeshLambertMaterial({ color: 0x3b6ea5 });
   readonly gateStart = new THREE.MeshLambertMaterial({
     map: createCheckerTexture({ cols: 4, rows: 4, colorA: '#1d2230', colorB: '#f4f4f4', width: 64, height: 64 }),
@@ -36,9 +33,6 @@ export class MaterialLibrary implements Disposable {
       this.plateSide,
       this.rampTop,
       this.wall,
-      this.cupWall,
-      this.cupFloor,
-      this.depthMask,
       this.gateFrame,
       this.gateStart,
       this.gateMarker,

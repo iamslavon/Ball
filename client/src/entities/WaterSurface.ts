@@ -25,7 +25,7 @@ export class WaterSurface implements FrameUpdatable, Disposable {
     const geometry = new THREE.PlaneGeometry(cfg.size, cfg.size, cfg.segments, cfg.segments).rotateX(-Math.PI / 2);
     const material = createWaterMaterial(field.level, field.waves, prepareWaves(generateRipples(cfg.ripples)), cfg.look, cfg.foam);
     this.mesh = new THREE.Mesh(geometry, material);
-    this.mesh.renderOrder = 2; // after the cup depth masks
+    this.mesh.renderOrder = 2;
     this.mesh.frustumCulled = false; // vertices move in the shader
     scene.add(this.mesh);
   }

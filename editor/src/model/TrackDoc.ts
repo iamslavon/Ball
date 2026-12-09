@@ -3,8 +3,7 @@ import type { BlockDef, GateDef, LevelDef, PlatformDef, WallDef } from '@shared/
 type Mutable<T> = { -readonly [K in keyof T]: T[K] extends ReadonlyArray<infer U> ? Mutable<U>[] : T[K] extends object ? Mutable<T[K]> : T[K] };
 
 /** The track being edited: a LevelDef the editor may change in place. gates[0] is the start/finish gate. */
-export type TrackDoc = Mutable<Required<Pick<LevelDef, 'name' | 'start' | 'gates' | 'platforms' | 'walls' | 'blocks'>>> &
-  Mutable<Pick<LevelDef, 'hole'>>;
+export type TrackDoc = Mutable<Required<Pick<LevelDef, 'name' | 'start' | 'gates' | 'platforms' | 'walls' | 'blocks'>>>;
 export type PlatformDoc = Mutable<PlatformDef>;
 export type WallDoc = Mutable<WallDef>;
 export type BlockDoc = Mutable<BlockDef>;

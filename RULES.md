@@ -28,7 +28,7 @@ Every change to this project follows these rules. If a change can't, update this
 - **Touch the DOM only on change:** the HUD writes text only when the value changes.
 - **Audio:** synthesize where possible (no files); noise buffers generated once and shared; `AudioContext` suspended while muted or tab hidden; sounds skip work when the context isn't running.
 - **Idle effects are hidden** (`visible = false`), so they cost no draw calls.
-- **Physics:** primitive shapes by default; trimesh only where the shape requires it (a small square around a hole, the cup). Large trimeshes make cannon-es push resting bodies around.
+- **Physics:** primitive shapes (boxes); avoid trimeshes: large ones make cannon-es push resting bodies around.
 - **One source of truth for shared simulation:** e.g. `WaveField` drives both the water shader and buoyancy, so visuals and physics can't disagree.
 - **Rendering:** pixel ratio capped; only the ball casts shadows; shadow map size comes from config.
 - **Fixed timestep** (120 Hz) with a capped number of substeps, so a slow frame can't snowball.
@@ -82,7 +82,7 @@ client/                    the game (Vite); deployed to GitHub Pages
     physics/               PhysicsWorld, RigidBodyLike, ReferenceFrame, WaveField, FloatingMotion, Buoyancy
     render/                RenderContext, MaterialLibrary, textures
     audio/                 AudioEngine, synthesized sounds, noise buffers
-    entities/              Ball, Level + LevelRoot (one rigid whole), Platform, Hole, Gate, GateMarker, WaterSurface, PulseEffect, SplashEffect
+    entities/              Ball, Level + LevelRoot (one rigid whole), Platform, Wall, Block, Gate, GateMarker, WaterSurface, PulseEffect, SplashEffect
     gameplay/              GameSession, BallController, rules/ (incl. LapRaceRule: laps through gates)
     input/                 input interfaces, KeyboardInput, TiltInput (device tilt), TouchButtons, CombinedDirectionInput
     ui/                    Hud, MessageOverlay, LevelMenu, TapPrompt, AccountPanel, BestTimeLabel

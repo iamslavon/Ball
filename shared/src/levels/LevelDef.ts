@@ -21,12 +21,6 @@ export interface PlatformDef {
   readonly rotation?: number;
 }
 
-export interface HoleDef {
-  readonly x: number;
-  readonly z: number;
-  readonly radius: number;
-}
-
 /**
  * A race gate. The ball can roll through it either way.
  */
@@ -93,8 +87,6 @@ export interface LevelDef {
   readonly name: string;
   /** Where the ball starts; y = height of the surface there (default 0). */
   readonly start: { readonly x: number; readonly z: number; readonly y?: number };
-  /** Optional cup to roll into. Must lie on an unrotated platform at y = 0. */
-  readonly hole?: HoleDef;
   /** Race gates, passed in this order. gates[0] is start/finish and counts the laps. Must stand on a surface. */
   readonly gates: readonly GateDef[];
   readonly platforms: readonly PlatformDef[];
