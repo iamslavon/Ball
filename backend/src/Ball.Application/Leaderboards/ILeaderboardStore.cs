@@ -6,6 +6,7 @@ namespace Ball.Application.Leaderboards;
 public interface ILeaderboardStore
 {
     Task<TrackTime?> FindAsync(int userId, int trackId, CancellationToken cancellationToken);
+    Task<IReadOnlyList<TrackTime>> ListForUserAsync(int userId, CancellationToken cancellationToken);
     void Add(TrackTime trackTime);
     Task SaveChangesAsync(CancellationToken cancellationToken);
 }

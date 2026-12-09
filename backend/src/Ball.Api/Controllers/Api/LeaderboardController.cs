@@ -8,10 +8,19 @@ namespace Ball.Api.Controllers.Api;
 
 [ApiController]
 [Authorize]
-[Route("api/leaderboards/{trackId:int}/me")]
-public sealed class LeaderboardController(GetTrackTimeHandler getTrackTime, SubmitTimeHandler submit) : ControllerBase
+[Route("api/leaderboards")]
+public sealed class LeaderboardController(GetTrackTimeHandler getTrackTime, ListMyTrackTimesHandler listMyTimes, SubmitTimeHandler submit) : ControllerBase
 {
-    [HttpGet]
+    [HttpGet("me")]
+    public async Task<ActionResult<IReadOnlyList<TrackTimeView>>> List(CancellationToken cancellationToken)
+    {
+        if (User.UserId() is not { } userId)
+            return Unauthorized();
+
+        return Ok(await listMyTimes.HandleAsync(userId, cancellationToken));
+    }
+
+    [HttpGet("{trackId:int}/me")]
     public async Task<ActionResult<TrackTimeView>> Get(int trackId, CancellationToken cancellationToken)
     {
         if (User.UserId() is not { } userId) 
@@ -25,7 +34,7 @@ public sealed class LeaderboardController(GetTrackTimeHandler getTrackTime, Subm
         return Ok(trackTime);
     }
 
-    [HttpPost]
+    [HttpPost("{trackId:int}/me")]
     public async Task<ActionResult<SubmitTimeResponse>> Submit(int trackId, SubmitTimeRequest request, CancellationToken cancellationToken)
     {
         if (User.UserId() is not { } userId) 

@@ -23,5 +23,5 @@ if (apiUrl === null || !tracks?.length) {
   );
 } else {
   const game = startGame(tracks.map((t) => t.level));
-  if (googleClientId) startAccount({ apiUrl, googleClientId, game, trackIdAt: (index) => tracks[index].id });
+  if (googleClientId) startAccount({ apiUrl, googleClientId, game, trackIds: tracks.map((t) => t.id) });
 }

@@ -11,14 +11,13 @@ export interface SubmitTimeResult {
   readonly trackTime: TrackTime;
 }
 
-/** The backend's leaderboard endpoints for the signed-in player (`/api/leaderboards/{trackId}/me`); all need the access token. */
+/** The backend's leaderboard endpoints for the signed-in player (`GET /api/leaderboards/me`, `POST /api/leaderboards/{trackId}/me`); all need the access token. */
 export class LeaderboardApi {
   constructor(private readonly baseUrl: string) {}
 
-  /** The player's time on this track, or null if they have not finished it yet. */
-  async myTime(accessToken: string, trackId: number): Promise<TrackTime | null> {
-    const response = await fetch(this.url(trackId), { headers: { Authorization: `Bearer ${accessToken}` } });
-    if (response.status === 404) return null;
+  /** The player's best time on every track they have finished. */
+  async myTimes(accessToken: string): Promise<TrackTime[]> {
+    const response = await fetch(`${this.baseUrl}/api/leaderboards/me`, { headers: { Authorization: `Bearer ${accessToken}` } });
     return LeaderboardApi.json(response);
   }
 

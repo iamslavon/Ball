@@ -19,8 +19,8 @@ export interface AccountSettings {
   /** OAuth client ID from Google Cloud Console. */
   readonly googleClientId: string;
   readonly game: GameHandle;
-  /** Backend track id of the level at an index. */
-  readonly trackIdAt: (levelIndex: number) => number;
+  /** Backend track id of each level, by level index. */
+  readonly trackIds: readonly number[];
 }
 
 /** Shows the account panel on #account and syncs the game's personal bests with the leaderboard. */
@@ -32,7 +32,7 @@ export function startAccount(settings: AccountSettings): Account {
     if (!profile) google.forget();
   });
   new AccountPanel(el('account'), account, (parent) => google.renderButton(parent), cfg.account.nickname);
-  new LeaderboardSync(new LeaderboardApi(settings.apiUrl), account, settings.trackIdAt, settings.game, settings.game.personalBests);
+  new LeaderboardSync(new LeaderboardApi(settings.apiUrl), account, settings.trackIds, settings.game, settings.game.personalBests);
 
   void account.refresh();
   return account;

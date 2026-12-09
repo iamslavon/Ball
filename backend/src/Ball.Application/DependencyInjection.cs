@@ -25,6 +25,7 @@ public static class DependencyInjection
         services.AddScoped<ChangeNicknameHandler>();
         services.AddScoped<SubmitTimeHandler>();
         services.AddScoped<GetTrackTimeHandler>();
+        services.AddScoped<ListMyTrackTimesHandler>();
         services.TryAddSingleton(TimeProvider.System);
         return services;
     }

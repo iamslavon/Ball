@@ -103,6 +103,40 @@ public class LeaderboardEndpointsTests : IDisposable
     }
 
     [Fact]
+    public async Task A_player_gets_all_their_best_times_at_once()
+    {
+        var oval = await PublishedTrackAsync("Oval");
+        var ring = await PublishedTrackAsync("Ring");
+        await PublishedTrackAsync("Unplayed");
+        var ann = await SignInAsync("ann");
+        var bob = await SignInAsync("bob");
+
+        await SubmitAsync(ann, oval, 50_000);
+        await SubmitAsync(ann, ring, 70_000);
+        await SubmitAsync(bob, oval, 40_000);
+
+        var response = await SendAsync(HttpMethod.Get, "/api/leaderboards/me", ann);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var times = (await JsonAsync(response)).EnumerateArray()
+            .Select(t => (t.GetProperty("trackId").GetInt32(), t.GetProperty("timeMs").GetInt32()))
+            .ToList();
+        Assert.Equal([(oval, 50_000), (ring, 70_000)], times);
+    }
+
+    [Fact]
+    public async Task A_player_without_finishes_gets_an_empty_list()
+    {
+        await PublishedTrackAsync();
+        var token = await SignInAsync("ann");
+
+        var response = await SendAsync(HttpMethod.Get, "/api/leaderboards/me", token);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(0, (await JsonAsync(response)).GetArrayLength());
+    }
+
+    [Fact]
     public async Task Without_a_finish_there_is_no_best_time()
     {
         var trackId = await PublishedTrackAsync();
@@ -120,6 +154,7 @@ public class LeaderboardEndpointsTests : IDisposable
 
         Assert.Equal(HttpStatusCode.Unauthorized, (await SubmitAsync(null, trackId, 61_234)).StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, (await SendAsync(HttpMethod.Get, $"/api/leaderboards/{trackId}/me", null)).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await SendAsync(HttpMethod.Get, "/api/leaderboards/me", null)).StatusCode);
     }
 
     [Fact]
